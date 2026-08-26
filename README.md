@@ -155,9 +155,12 @@ when it's doing its actual job.
 None of this makes a misgrade impossible, and any harness claiming
 otherwise is committing one. Whether a claim was graded correctly is
 itself a judgment, and judgments aren't settled by machinery, same as
-"useful" wasn't. What this structure buys is cheaper and real: a record
-tractable enough that a misgrade is cheap to find and cheap to correct,
-by someone who never sat through the work that produced it.
+"useful" wasn't. What the structure buys is narrower and it is provable:
+the places a misgrade can hide are enumerable. The set of things still
+resting on trust is computed from the record, not estimated, so a reader
+who never sat through the work is handed the list rather than left to
+search for it. Reading that list is still a person's job, and how much
+work it is has not been measured here.
 
 What proves the system is working isn't a conversation that felt
 productive. It's a record with more claims that survived grading than it
