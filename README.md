@@ -92,18 +92,107 @@ has: the human's actual vision for what's being built. See
 
 ## The human seam
 
-Escalation runs through a council of specialized **seats** — architect,
-**composer** (the conductor scheduling and dispatching the walk),
-lead-maintainer, auditor — each owning a slice of the decision space. A
-**delegation table** routes every decision-type to its owning seat and the
-assent it requires (a single seat, a subset, the full council, or the
-human), so only the decisions that genuinely need a human ever reach one.
-Three seam classes dominate that traffic:
+The human operator is the only one who can judge whether the work is
+actually useful and moving toward their goal. There is one exception:
+when a claim and the goal it is measured against are both stated precisely
+enough, whether the claim satisfies the goal can be settled by a check
+that runs and gives the same answer every time. Short of that precision,
+the call stays with the human.
 
-- **Novelty-bounding** — greenfield work, closed by writing a sufficient IBC.
-- **Divergence-alert** — real-time deviation from a mapped plan, surfaced
+A wrong answer that reads badly gets caught right away. A wrong answer
+that reads well is the one that gets past you, because the prose is good
+enough that you stop checking it. That's the actual failure mode: fluency
+standing in for verification, not the machine simply being incorrect.
+
+Here is why that call can never move off the human, and it isn't a matter
+of preference. Above two granted assumptions, that the cryptography
+holds and that the verifier running is the one specified, verifying a
+claim over an append-only record that keeps growing can fail for exactly
+three reasons. The count isn't chosen. It comes from one direction of
+a machine-checked if-and-only-if: grant all three conditions and the
+other direction builds a working check out of them, on the spot, out of
+nothing but those three. A fourth reason would have to be something that
+construction secretly needed. It doesn't need one, so there isn't one.
+
+Each of the three names who you have to trust and what fixing it costs. A
+claim the record doesn't settle needs a witness of history, someone who
+saw what happened and says so. A claim the record holds but nobody can
+check needs a voucher, someone whose judgment stands in for the check
+that can't run. A claim that stops being true as the record grows needs
+a holder of liveness watching it stay current, or an accepted expiry on
+how long the claim is good for.
+
+Only two kinds of evidence close any claim at all: a check that ran and
+that anyone can run again, and an admitted party's testimony, which nobody
+can run on their behalf. An artifact's own declaration about itself is
+neither one. It never closes a claim by itself, no matter how it's phrased.
+
+There's a ceiling to how good this can get, and it's exact. A system sits at
+the best state it can reach exactly when the only thing still trusted is the
+assumptions it started with, named up front. That's also a biconditional:
+reaching that state and having nothing else trusted are the same fact,
+not two facts that happen to travel together. "Cannot be improved on" is
+therefore a proved statement about a system that reaches it, not a boast
+about one that hopes to.
+
+Now point this at a harness. "Did the agent do useful work toward my goal"
+is a claim about the record, and it's the first kind: nothing committed
+to the record settles it, because usefulness is measured against a goal
+that lives in the human's head, not in the record. No amount of tooling,
+tests, or agent cleverness closes a claim of that kind, because the
+argument above says nothing does, short of a party willing to testify. The
+only move left is to name that party. The party it names is the human. A
+harness that reports its own success is trying to close that claim with the
+artifact's own declaration, and that's exactly the move that never closes
+anything. That's the shape of the problem, not a design choice librecode
+made, and it holds for every harness whether or not the harness knows it.
+
+That's also why the agent can never be the witness. It can run a check,
+and it can enumerate; neither of those is testimony about the world, and
+it sounds exactly as convincing when it tries to supply that testimony as
+when it's doing its actual job.
+
+None of this makes a misgrade impossible, and any harness claiming
+otherwise is committing one. Whether a claim was graded correctly is
+itself a judgment, and judgments aren't settled by machinery, same as
+"useful" wasn't. What this structure buys is cheaper and real: a record
+tractable enough that a misgrade is cheap to find and cheap to correct,
+by someone who never sat through the work that produced it.
+
+What proves the system is working isn't a conversation that felt
+productive. It's a record with more claims that survived grading than it
+had an hour ago, counted against how much of the human's attention it cost
+to get them there.
+
+Three roles carry that split, and they're kept apart on purpose. A
+frontend talks to the human and has no access to the record at all; its
+one job is making sure the human is genuinely caught up, on the human's
+own request and never on the frontend's assumption that they needed it,
+in an actual back-and-forth rather than a report handed down. That job
+overrides anything a worker thinks matters more. A keeper has one goal,
+a record with nothing false in it, and checks every claim a piece of work
+touches before it ever calls on the composer. A composer conducts the
+working roster (maintainer, architect, workers, reviewers, surveyors,
+test engineers) and never addresses the human at all. The frontend and
+the keeper deliberately withhold the evidence behind their own reasoning
+from each other; a frontend that has seen the keeper's measurements, or a
+keeper that has heard the frontend's read of the conversation, has stopped
+being a check on the other. That's a failure condition, not a shortcut. The
+human reaches the record only by going there directly, never through either
+agent's account of what's in it. Nothing about that split is temporary.
+
+Escalation runs through a council of specialized **seats** (architect,
+**composer**, lead-maintainer, auditor), each owning a slice of the decision
+space. A **delegation table** routes every decision-type to its owning seat
+and the assent it requires (a single seat, a subset, the full council,
+or the human), so only the decisions that genuinely need a human ever
+reach one. Three seam classes dominate that traffic:
+
+- **Novelty-bounding**: greenfield work, closed by writing a sufficient
+  IBC.
+- **Divergence-alert**: real-time deviation from a mapped plan, surfaced
   immediately rather than held until review.
-- **Coherence-judgment** — the human's quality call at close, which
+- **Coherence-judgment**: the human's quality call at close, which
   overrides any agent's self-assessment.
 
 See [docs/design.md](docs/design.md) for the full delegation table.
