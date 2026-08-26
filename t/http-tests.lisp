@@ -433,19 +433,30 @@ and c12-end-to-end-test."
                                             (list (list :raw "{\"error\": \"Internal server error\"}")
                                                   :no-done)))
                (librecode-test.mock-provider:with-mock-provider
-                   (backup-port :path "/provider-backup"
+                   (backup-port :path "/provider-backup/chat/completions"
                                 :connection-close t
                                 :responder (lambda (request call-index)
                                              (declare (ignore request call-index))
                                              (list (list :content "Backup Success!"))))
-                 (let ((old-provider-url librecode-runner.runner::*provider-url*)
-                       (old-backup-url librecode-runner.runner::*backup-provider-url*))
+                 (let ((old-provider-url librecode-runner.runner::*provider-url*))
                    (unwind-protect
                         (progn
                           (setf librecode-runner.runner::*provider-url*
                                 (format nil "http://127.0.0.1:~A/provider-primary" primary-port))
-                          (setf librecode-runner.runner::*backup-provider-url*
-                                (format nil "http://127.0.0.1:~A/provider-backup" backup-port))
+                          ;; RETRY-WITH-BACKUP-PROVIDER's no-argument default
+                          ;; now resolves from the session's own configured
+                          ;; backup URL, not a hardcoded global -- so the
+                          ;; session must configure one explicitly, via a
+                          ;; direct connection to the http-bridge's own DB
+                          ;; file (no HTTP endpoint exists for provider config).
+                          (let ((librecode-runner.event-store:*db*
+                                  (librecode-runner.event-store:connect-db
+                                   (merge-pathnames "librecode.db" dir))))
+                            (unwind-protect
+                                 (librecode-runner.provider:configure-session
+                                  session-id
+                                  :backup-url (format nil "http://127.0.0.1:~A/provider-backup" backup-port))
+                              (sqlite:disconnect librecode-runner.event-store:*db*)))
                           (let ((wake-payload (com.inuoe.jzon:stringify
                                                (alexandria:plist-hash-table
                                                 `("provider" "mock-provider"
@@ -464,8 +475,7 @@ and c12-end-to-end-test."
                                          (return)))
                                      (sleep 0.1))
                             (is-true success)))
-                     (setf librecode-runner.runner::*provider-url* old-provider-url)
-                     (setf librecode-runner.runner::*backup-provider-url* old-backup-url))))))
+                     (setf librecode-runner.runner::*provider-url* old-provider-url))))))
         (stop-http-bridge)))))
 
 (test test-http-provider-error-backup-attempts-bounded
@@ -510,7 +520,7 @@ proving c12-bounded-not-infinite."
              ;; Both primary and backup point at the same always-failing endpoint,
              ;; so every attempt -- initial plus every retry -- increments req-count.
              (librecode-test.mock-provider:with-mock-provider
-                 (failing-port :path "/provider-failing"
+                 (failing-port :path "/provider-failing/chat/completions"
                                :connection-close t
                                :responder (lambda (request call-index)
                                             (declare (ignore request call-index))
@@ -518,13 +528,27 @@ proving c12-bounded-not-infinite."
                                             (list (list :raw "{\"error\": \"Internal server error\"}")
                                                   :no-done)))
                (let ((old-provider-url librecode-runner.runner::*provider-url*)
-                     (old-backup-url librecode-runner.runner::*backup-provider-url*)
                      (old-attempts librecode-runner.http:*max-backup-provider-attempts*)
-                     (failing-url (format nil "http://127.0.0.1:~A/provider-failing" failing-port)))
+                     (failing-url (format nil "http://127.0.0.1:~A/provider-failing/chat/completions" failing-port)))
                  (unwind-protect
                       (progn
                         (setf librecode-runner.runner::*provider-url* failing-url)
-                        (setf librecode-runner.runner::*backup-provider-url* failing-url)
+                        ;; RETRY-WITH-BACKUP-PROVIDER's no-argument default
+                        ;; now resolves from the session's own configured
+                        ;; backup URL, not a hardcoded global -- configure it
+                        ;; to the SAME always-failing endpoint (bare base;
+                        ;; RESOLVE-PROVIDER-ENDPOINT appends the suffix,
+                        ;; matching FAILING-URL above) via a direct connection
+                        ;; to the http-bridge's own DB file (no HTTP endpoint
+                        ;; exists for provider config).
+                        (let ((librecode-runner.event-store:*db*
+                                (librecode-runner.event-store:connect-db
+                                 (merge-pathnames "librecode.db" dir))))
+                          (unwind-protect
+                               (librecode-runner.provider:configure-session
+                                session-id
+                                :backup-url (format nil "http://127.0.0.1:~A/provider-failing" failing-port))
+                            (sqlite:disconnect librecode-runner.event-store:*db*)))
                         (setf librecode-runner.http:*max-backup-provider-attempts* 2)
                         (let ((wake-payload (com.inuoe.jzon:stringify
                                              (alexandria:plist-hash-table
@@ -547,7 +571,6 @@ proving c12-bounded-not-infinite."
                         ;; 1 initial attempt + 2 bounded retries against the (same) backup URL.
                         (is (= 3 req-count)))
                    (setf librecode-runner.runner::*provider-url* old-provider-url)
-                   (setf librecode-runner.runner::*backup-provider-url* old-backup-url)
                    (setf librecode-runner.http:*max-backup-provider-attempts* old-attempts)))))
         (stop-http-bridge)))))
 

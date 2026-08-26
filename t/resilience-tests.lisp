@@ -113,7 +113,7 @@
                                   (force-output stream)
                                   "")))))
              (dispatcher2 (lambda (request)
-                            (when (equal (hunchentoot:script-name request) "/stream2")
+                            (when (equal (hunchentoot:script-name request) "/stream2/chat/completions")
                               (lambda ()
                                 (setf (hunchentoot:content-type*) "text/event-stream")
                                 (incf req2-count)
@@ -132,6 +132,12 @@
           "INSERT INTO session_state (session_id, agent_id, version, status, last_updated)
            VALUES (?, ?, 1, 'active', ?)"
           session-id "agent-1" (librecode-runner.event-store::current-timestamp-ms))
+        ;; RETRY-WITH-BACKUP-PROVIDER's no-argument default now resolves from
+        ;; the session's own configured backup URL, not a hardcoded global --
+        ;; so the session must configure one explicitly.
+        (librecode-runner.provider:configure-session
+         session-id
+         :backup-url (format nil "http://127.0.0.1:~A/stream2" port2))
         (push dispatcher1 hunchentoot:*dispatch-table*)
         (push dispatcher2 hunchentoot:*dispatch-table*)
         (unwind-protect
@@ -139,7 +145,6 @@
                (hunchentoot:start acceptor1)
                (hunchentoot:start acceptor2)
                (let ((librecode-runner.runner::*provider-url* (format nil "http://127.0.0.1:~A/stream1" port1))
-                     (librecode-runner.runner::*backup-provider-url* (format nil "http://127.0.0.1:~A/stream2" port2))
                      (librecode-runner.protocol::*session-mailbox* (librecode-runner.protocol:make-mailbox))
                      (provider-error-caught nil))
                  (handler-bind
