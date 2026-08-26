@@ -131,6 +131,27 @@ Recursively coerces plists and alists into hash-tables so they serialize to JSON
           event)
     (error () nil)))
 
+(defun table-has-column-p (db table column)
+  "Return T if TABLE in DB already has a column named COLUMN, per
+PRAGMA table_info. Comparison is case-insensitive, matching SQLite's own
+column-name resolution."
+  (some (lambda (row)
+          ;; PRAGMA table_info row shape: (cid name type notnull dflt_value pk)
+          (string-equal column (second row)))
+        (sqlite:execute-to-list db (format nil "PRAGMA table_info(~A)" table))))
+
+(defun ensure-column (db table column type)
+  "Idempotently add COLUMN TYPE to TABLE if not already present.
+CREATE TABLE IF NOT EXISTS is a no-op against a table that already exists,
+so a column added to an existing table's DDL below is invisible to any DB
+created before that column was introduced. Without this, every subsequent
+query naming the column fails with a hard SQL error instead of the column
+defaulting to NULL -- call this once per added column, after the
+CREATE TABLE IF NOT EXISTS, for every table whose DDL has grown a column
+since it first shipped."
+  (unless (table-has-column-p db table column)
+    (sqlite:execute-non-query db (format nil "ALTER TABLE ~A ADD COLUMN ~A ~A" table column type))))
+
 (defun init-db (db)
   "Initialize the 7 SQLite database tables and indices on the DB connection."
   ;; 1. event_log
@@ -214,6 +235,9 @@ Recursively coerces plists and alists into hash-tables so they serialize to JSON
         auth TEXT,
         backup_url TEXT
     );")
+  ;; Migration for DBs created before BACKUP_URL existed (CREATE TABLE
+  ;; IF NOT EXISTS above is a no-op against them): see ENSURE-COLUMN.
+  (ensure-column db "session_provider_config" "backup_url" "TEXT")
 
   db)
 

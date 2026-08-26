@@ -762,3 +762,67 @@ points."
           (let ((saved-content (sqlite:execute-single db "SELECT content FROM session_history WHERE role = 'assistant'")))
             (is (not (equal "REDIRECT-FOLLOWED-hijacked" saved-content))
                 "the redirect-target's response content must never end up saved as the assistant's message, confirming the redirect body was never even read as a genuine completion")))))))
+
+;;; ============================================================================
+;;; Legacy schema migration (session_provider_config.backup_url)
+;;; ============================================================================
+;;;
+;;; CREATE TABLE IF NOT EXISTS is a no-op against a table that already
+;;; exists, so a DB created before BACKUP_URL was added to
+;;; session_provider_config's DDL never gained the column: every subsequent
+;;; GET-SESSION-CONFIG-shaped read against it errors with "no column named
+;;; backup_url", breaking every provider turn on any pre-existing session
+;;; DB. INIT-DB must migrate the column in, idempotently, on the next
+;;; process boot (see CHILD.LISP, HTTP.LISP -- every real entry point calls
+;;; INIT-DB on every connection, not only on first creation).
+
+(test test-get-session-config-migrates-legacy-session-provider-config
+  "Reproduces the maintainer-reported crash directly through the public
+GET-SESSION-CONFIG entry point EXECUTE-PROVIDER-TURN itself calls: a DB is
+first brought up under the pre-BACKUP_URL schema (commit 8e4e318), a
+session's provider config is written into it in that shape, then the
+process reconnects and runs INIT-DB again (as every real boot does) before
+calling GET-SESSION-CONFIG. Before the fix this errors with \"no such
+column: backup_url\"; after the fix, INIT-DB migrates the column in and a
+pre-existing session with no backup configured reads back as :BACKUP-URL
+NIL -- not an error -- with its other fields intact."
+  (let ((session-id "session-legacy-provider-config"))
+    (librecode-test.event-store::with-tmp-sandbox (dir)
+      (let ((db-path (uiop:merge-pathnames* "test.db" dir)))
+        ;; 1. Bring up a DB under the pre-BACKUP_URL schema and write a
+        ;; session's config into it exactly as it would have existed
+        ;; before this column ever shipped.
+        (let ((db (librecode-runner.event-store:connect-db db-path)))
+          (unwind-protect
+               (progn
+                 (sqlite:execute-non-query db
+                   "CREATE TABLE session_provider_config (
+                       session_id TEXT PRIMARY KEY,
+                       base_url TEXT,
+                       model TEXT,
+                       auth TEXT
+                   );")
+                 (sqlite:execute-non-query db
+                   "INSERT INTO session_provider_config (session_id, base_url, model, auth)
+                    VALUES (?, ?, ?, ?)"
+                   session-id "http://legacy.example/v1" "legacy-model" "legacy-auth"))
+            (sqlite:disconnect db)))
+
+        ;; 2. Reconnect and run INIT-DB again, as every real process boot
+        ;; does against the on-disk DB, then read the session's config back
+        ;; through the same public entry point EXECUTE-PROVIDER-TURN uses.
+        (let* ((librecode-runner.event-store:*workspace-root* dir)
+               (librecode-runner.event-store:*db* (librecode-runner.event-store:connect-db db-path)))
+          (unwind-protect
+               (progn
+                 (librecode-runner.event-store:init-db librecode-runner.event-store:*db*)
+                 ;; A second INIT-DB (e.g. a subsequent process boot) must stay a no-op.
+                 (librecode-runner.event-store:init-db librecode-runner.event-store:*db*)
+                 (let ((cfg (librecode-runner.provider:get-session-config session-id)))
+                   (is-true cfg "GET-SESSION-CONFIG must succeed against a migrated legacy DB, not error")
+                   (is (equal "http://legacy.example/v1" (getf cfg :base-url)))
+                   (is (equal "legacy-model" (getf cfg :model)))
+                   (is (equal "legacy-auth" (getf cfg :auth)))
+                   (is (null (getf cfg :backup-url))
+                       "a pre-existing session must read as \"no backup configured\", not error")))
+            (sqlite:disconnect librecode-runner.event-store:*db*)))))))
