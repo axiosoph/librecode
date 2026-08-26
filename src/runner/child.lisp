@@ -70,12 +70,16 @@
                    ;; immediately so a later-spawned subprocess (e.g. the
                    ;; bash tool, which inherits this process's environment
                    ;; by default) cannot read it back out.
-                   (let ((provider-api-key (uiop:getenv "LIBRECODE_PROVIDER_API_KEY")))
+                   (let ((provider-api-key (uiop:getenv "LIBRECODE_PROVIDER_API_KEY"))
+                         ;; Not a secret (just an endpoint URL), so no
+                         ;; unsetenv is needed the way the API key requires.
+                         (backup-provider-url (uiop:getenv "LIBRECODE_BACKUP_PROVIDER_URL")))
                      (librecode-runner.provider:configure-session
                       session-id
                       :base-url provider-url
                       :model model
-                      :auth provider-api-key)
+                      :auth provider-api-key
+                      :backup-url backup-provider-url)
                      (when provider-api-key
                        (sb-posix:unsetenv "LIBRECODE_PROVIDER_API_KEY")))
 
