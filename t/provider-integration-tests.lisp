@@ -568,6 +568,94 @@ pattern as the refusal test above."
             "dexador:request must be called exactly once (the forced first-attempt failure); the guard must block the retried second attempt before any second outbound call, proving the TOCTOU gap is closed")))))
 
 ;;; ============================================================================
+;;; Configurable backup provider URL (backup-provider-url node)
+;;; ============================================================================
+;;;
+;;; *BACKUP-PROVIDER-URL* in runner.lisp is a hardcoded, unconfigurable
+;;; default ("http://localhost:8081/v1/chat/completions"); RETRY-WITH-BACKUP-
+;;; PROVIDER defaults its BACKUP-URL argument to that global, and the
+;;; automatic failover handler-bind in http.lisp's call-with-session-drive-
+;;; loop invokes the restart with NO argument on every provider-error. In
+;;; production against a real provider this silently diverts every transient
+;;; failure to a dead endpoint. The fix under test: CONFIGURE-SESSION gains a
+;;; new :BACKUP-URL key, and the automatic failover must consult the
+;;; session's own configured backup URL rather than the hardcoded global.
+
+(test test-backup-failover-uses-configured-session-backup-url
+  "The RETRY-WITH-BACKUP-PROVIDER restart must retry against the BACKUP URL
+carried in the session's own provider configuration (a new :BACKUP-URL key
+on CONFIGURE-SESSION), not the hardcoded, unconfigurable
+*BACKUP-PROVIDER-URL* default. Session base-url points at a primary mock
+that always fails; session backup-url points at a second, independent mock
+that succeeds. *BACKUP-PROVIDER-URL* is rebound to a THIRD, never-started
+dead address to prove it plays no role in resolving the retry target --
+at the current tip, RETRY-WITH-BACKUP-PROVIDER's argument still defaults to
+that global var (CONFIGURE-SESSION does not even accept :BACKUP-URL yet),
+so this reproduces the bug: the retry either errors constructing the
+session config, or lands on the dead default instead of the configured
+mock."
+  (let ((session-id "session-configured-backup-url")
+        (old-backup-provider-url librecode-runner.runner::*backup-provider-url*)
+        (primary-hit-count 0)
+        (backup-hit-count 0)
+        (dead-backup-port (librecode-test.mock-provider:get-free-port))
+        (retried nil)
+        (turn-error nil))
+    (librecode-test.event-store::with-tmp-sandbox (dir)
+      (librecode-test.event-store::with-test-db (db dir)
+        (insert-session-state db session-id)
+        (librecode-test.mock-provider:with-mock-provider
+            (primary-port :path "/primary-configurable-v1/chat/completions"
+                          :connection-close t
+                          :responder (lambda (request call-index)
+                                       (declare (ignore request call-index))
+                                       (incf primary-hit-count)
+                                       (list (list :raw "{\"error\": \"Internal server error\"}")
+                                             :no-done)))
+          (librecode-test.mock-provider:with-mock-provider
+              (backup-port :path "/backup-configurable-v1/chat/completions"
+                           :connection-close t
+                           :responder (lambda (request call-index)
+                                        (declare (ignore request call-index))
+                                        (incf backup-hit-count)
+                                        (list (list :content "Configured Backup Success!"))))
+            (unwind-protect
+                 (progn
+                   (setf librecode-runner.runner::*backup-provider-url*
+                         (format nil "http://127.0.0.1:~A/dead-default-v1/chat/completions" dead-backup-port))
+                   (handler-case
+                       (let ((base-url (format nil "http://127.0.0.1:~A/primary-configurable-v1" primary-port))
+                             (backup-url (format nil "http://127.0.0.1:~A/backup-configurable-v1" backup-port)))
+                         (librecode-runner.provider:configure-session session-id
+                                                                       :base-url base-url
+                                                                       :backup-url backup-url
+                                                                       :model "configured-backup-model"
+                                                                       :auth nil)
+                         (handler-bind
+                             ((librecode-runner.conditions:provider-error
+                                (lambda (c)
+                                  (declare (ignore c))
+                                  (unless retried
+                                    (setf retried t)
+                                    (invoke-restart 'librecode-runner.conditions:retry-with-backup-provider)))))
+                           (let ((librecode-runner.protocol::*session-mailbox* (librecode-runner.protocol:make-mailbox)))
+                             (librecode-runner.runner:execute-provider-turn session-id "unused-provider" "configured-backup-model"))))
+                     (error (c) (setf turn-error c))))
+              (setf librecode-runner.runner::*backup-provider-url* old-backup-provider-url))
+
+            (is (null turn-error)
+                (format nil "execute-provider-turn must succeed against the session's CONFIGURED backup URL, not error out; got: ~A" turn-error))
+            (when (null turn-error)
+              (is-true retried
+                       "test setup must actually exercise the retry-with-backup-provider restart, or this test proves nothing")
+              (is (= 1 primary-hit-count) "exactly one request must reach the failing primary before failover")
+              (is (= 1 backup-hit-count)
+                  "the failover retry must land on the session-CONFIGURED backup URL, proving RETRY-WITH-BACKUP-PROVIDER consults session config rather than *BACKUP-PROVIDER-URL*")
+              (let ((content (sqlite:execute-single db "SELECT content FROM session_history WHERE role = 'assistant'")))
+                (is (equal "Configured Backup Success!" content)
+                    "the assistant turn must have completed against the configured backup mock")))))))))
+
+;;; ============================================================================
 ;;; Redirect-following suppression (fourth fail-safe-guard bypass)
 ;;; ============================================================================
 ;;;
