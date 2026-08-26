@@ -550,3 +550,100 @@ proving c12-bounded-not-infinite."
                    (setf librecode-runner.runner::*backup-provider-url* old-backup-url)
                    (setf librecode-runner.http:*max-backup-provider-attempts* old-attempts)))))
         (stop-http-bridge)))))
+
+(test test-http-provider-error-no-backup-configured-default-never-consulted
+  "Production hazard: with NO backup URL configured for the session, the
+automatic provider-error failover in call-with-session-drive-loop's
+handler-bind must never fall back to the hardcoded, unconfigurable
+*BACKUP-PROVIDER-URL* default -- silently diverting a transient production
+failure to a dead endpoint. This session never has its provider config
+committed via configure-session at all (mirroring every deployment before
+a :backup-url key exists), so *PROVIDER-URL* is rebound as the failing
+primary (same pattern as every other test in this file) and
+*BACKUP-PROVIDER-URL* is rebound to a SEPARATE, independently observable
+mock that would succeed if reached -- proving, by its absence in the
+recorded content, that the drive loop's automatic restart never retried
+against it. At the current tip RETRY-WITH-BACKUP-PROVIDER's argument
+defaults to *BACKUP-PROVIDER-URL* regardless of session configuration, so
+this reproduces the bug: the decoy backup IS reached and its content IS
+recorded."
+  (setf hunchentoot:*dispatch-table* nil)
+  (librecode-test.event-store::with-tmp-sandbox (dir)
+    (let* ((db-path (merge-pathnames "librecode.db" dir))
+           (init-db (librecode-runner.event-store:connect-db db-path)))
+      (unwind-protect
+           (librecode-runner.event-store:init-db init-db)
+        (sqlite:disconnect init-db)))
+
+    (let* ((port (librecode-test.mock-provider:get-free-port))
+           (url-base (format nil "http://127.0.0.1:~A" port))
+           (session-id nil))
+      (start-http-bridge :port port :address "127.0.0.1" :db-path "librecode.db" :workspace-root dir)
+      (sleep 0.2)
+      (unwind-protect
+           (progn
+             (let* ((payload (com.inuoe.jzon:stringify
+                              (alexandria:plist-hash-table `("agent_id" "test-agent"))))
+                    (res (dexador:post (format nil "~A/session" url-base)
+                                       :headers '(("Content-Type" . "application/json"))
+                                       :content payload
+                                       :keep-alive nil))
+                    (parsed (com.inuoe.jzon:parse res)))
+               (setf session-id (gethash "session_id" parsed)))
+
+             (let* ((prompt-payload (com.inuoe.jzon:stringify
+                                     (alexandria:plist-hash-table
+                                      `("prompt_id" "prompt-no-backup-configured"
+                                        "prompt_text" "Trigger failure with no backup configured"
+                                        "delivery_mode" "STEER")))))
+               (dexador:post (format nil "~A/session/~A/admit" url-base session-id)
+                             :headers '(("Content-Type" . "application/json"))
+                             :content prompt-payload
+                             :keep-alive nil))
+
+             (librecode-test.mock-provider:with-mock-provider
+                 (primary-port :path "/provider-primary-no-backup"
+                               :connection-close t
+                               :responder (lambda (request call-index)
+                                            (declare (ignore request call-index))
+                                            (list (list :raw "{\"error\": \"Internal server error\"}")
+                                                  :no-done)))
+               (librecode-test.mock-provider:with-mock-provider
+                   (decoy-backup-port :path "/decoy-backup-would-succeed"
+                                      :connection-close t
+                                      :responder (lambda (request call-index)
+                                                   (declare (ignore request call-index))
+                                                   (list (list :content "Decoy backup should never be reached!"))))
+                 (let ((old-provider-url librecode-runner.runner::*provider-url*)
+                       (old-backup-url librecode-runner.runner::*backup-provider-url*))
+                   (unwind-protect
+                        (progn
+                          (setf librecode-runner.runner::*provider-url*
+                                (format nil "http://127.0.0.1:~A/provider-primary-no-backup" primary-port))
+                          (setf librecode-runner.runner::*backup-provider-url*
+                                (format nil "http://127.0.0.1:~A/decoy-backup-would-succeed" decoy-backup-port))
+                          (let ((wake-payload (com.inuoe.jzon:stringify
+                                               (alexandria:plist-hash-table
+                                                `("provider" "mock-provider"
+                                                  "model" "mock-model"
+                                                  "max_steps" 2)))))
+                            (dexador:post (format nil "~A/session/~A/wake" url-base session-id)
+                                          :headers '(("Content-Type" . "application/json"))
+                                          :content wake-payload
+                                          :keep-alive nil))
+                          ;; wake dispatches the drive loop on a "session-drain-<id>"
+                          ;; background thread; wait for it to finish rather than loop forever.
+                          (loop for i from 1 to 50
+                                for thread = (find-if (lambda (th)
+                                                        (equal (bt:thread-name th)
+                                                               (format nil "session-drain-~A" session-id)))
+                                                      (bt:all-threads))
+                                while thread
+                                do (sleep 0.1))
+                          (let ((content (query-test-db dir
+                                    "SELECT content FROM session_history WHERE role = 'assistant'")))
+                            (is (not (equal "Decoy backup should never be reached!" content))
+                                "with no backup configured for the session, the automatic drive-loop failover must never land on *BACKUP-PROVIDER-URL*'s hardcoded default -- it did, proving the fix has not wired the restart to consult (the absence of) session config instead of that global")))
+                     (setf librecode-runner.runner::*provider-url* old-provider-url)
+                     (setf librecode-runner.runner::*backup-provider-url* old-backup-url))))))
+        (stop-http-bridge)))))
