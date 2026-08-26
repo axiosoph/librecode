@@ -167,8 +167,10 @@ says what the claim says it says. What they turn up goes back through
 the same seam everything else does, which means the human sees the
 disagreements and not the sweep. Gates hold the shape of the record so
 the list stays computable as it grows. None of that makes the reading
-free, and how much of it lands on a person is the number this project
-is built to drive down.
+free. It keeps the part that reaches a person small enough for them to
+actually follow it, and that is the end the whole arrangement serves. A
+record nobody can keep up with has stopped being useful, however well
+it is kept.
 
 What proves the system is working isn't a conversation that felt
 productive. It's a record with more claims that survived grading than it
