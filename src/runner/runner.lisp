@@ -9,7 +9,11 @@
   "The LLM provider endpoint URL.")
 
 (defvar *backup-provider-url* "http://localhost:8081/v1/chat/completions"
-  "The backup LLM provider endpoint URL.")
+  "Test-only. No longer a production fallback: RETRY-WITH-BACKUP-PROVIDER
+resolves its default from the session's own configured :BACKUP-URL (see
+LIBRECODE-RUNNER.PROVIDER:CONFIGURE-SESSION), never from this global.
+Retained solely so tests can bind it to a dead/decoy address and assert it
+is never reached.")
 
 (defvar *tool-registry* (make-instance 'librecode-runner.tool:tool-registry)
   "The default active tool registry.")
@@ -601,6 +605,12 @@ Enforces that exactly one provider call is made. Returns t if continuation is al
          (base-url (and sess-config (getf sess-config :base-url)))
          (config-model (and sess-config (getf sess-config :model)))
          (auth (and sess-config (getf sess-config :auth)))
+         ;; Resolved the same way BASE-URL is (bare host/path -> +/chat/completions),
+         ;; so a session with no backup configured resolves to NIL rather than
+         ;; silently falling back to any hardcoded default.
+         (session-backup-url (and sess-config
+                                   (librecode-runner.provider:resolve-provider-endpoint
+                                    (getf sess-config :backup-url))))
          (current-url (if base-url
                           (librecode-runner.provider:resolve-provider-endpoint base-url)
                           *provider-url*))
@@ -794,6 +804,6 @@ Enforces that exactly one provider call is made. Returns t if continuation is al
         (compact-and-retry ()
           :report "Compact session history and retry the provider turn."
           (librecode-runner.compaction:compact-context session))
-        (retry-with-backup-provider (&optional (backup-url *backup-provider-url*))
+        (retry-with-backup-provider (&optional (backup-url session-backup-url))
           :report "Retry the provider turn with a backup provider URL."
           (setf current-url backup-url))))))

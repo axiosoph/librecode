@@ -21,17 +21,19 @@ and GET-SESSION-CONFIG falls back to NIL, which correctly trips the
 fail-safe send guard for a non-loopback endpoint rather than leaking or
 misusing the marker as a header value.")
 
-(defun configure-session (session-id &key base-url model auth)
+(defun configure-session (session-id &key base-url model auth backup-url)
   "Register or update the LLM provider configuration for the given SESSION-ID via commit-event.
 A non-nil AUTH is held in-process (*session-auth-holder*) and never committed
 in cleartext: the durable event payload and its projection persist
-+redacted-auth-marker+ in its place."
++redacted-auth-marker+ in its place. BACKUP-URL is not a credential -- it is
+persisted and read back in cleartext like BASE-URL."
   (if auth
       (setf (gethash session-id *session-auth-holder*) auth)
       (remhash session-id *session-auth-holder*))
   (let ((payload (list :base-url base-url
                        :model model
-                       :auth (and auth +redacted-auth-marker+))))
+                       :auth (and auth +redacted-auth-marker+)
+                       :backup-url backup-url)))
     (librecode-runner.event-store:commit-event session-id payload :session-provider-configured)))
 
 (defun get-session-config (session-id)
@@ -47,15 +49,16 @@ it, e.g. after a restart) rather than returning the marker itself."
                 session-id
                 (format nil "~A" session-id))))
     (let ((row (sqlite:execute-to-list db
-                 "SELECT base_url, model, auth FROM session_provider_config WHERE session_id = ?"
+                 "SELECT base_url, model, auth, backup_url FROM session_provider_config WHERE session_id = ?"
                  id)))
       (when row
-        (destructuring-bind (base-url model auth) (car row)
+        (destructuring-bind (base-url model auth backup-url) (car row)
           (list :base-url base-url
                 :model model
                 :auth (if (equal auth +redacted-auth-marker+)
                           (gethash id *session-auth-holder*)
-                          auth)))))))
+                          auth)
+                :backup-url backup-url))))))
 
 (defun clear-session-configs ()
   "Clear all registered session provider configurations from *db*."
