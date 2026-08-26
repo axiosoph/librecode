@@ -104,6 +104,12 @@ that reads well is the one that gets past you, because the prose is good
 enough that you stop checking it. That's the actual failure mode: fluency
 standing in for verification, not the machine simply being incorrect.
 
+What follows is a prose account of a result that is already proved,
+not argued here for the first time. The proof is mechanized in Lean 4
+and lives in [Factoring Trust: A Machine-Checked Characterization of
+Where Verification Must End](https://github.com/nrdxp/factoring-trust),
+not in this file; this section only explains why the result applies.
+
 Here is why that call can never move off the human, and it isn't a matter
 of preference. Above two granted assumptions, that the cryptography
 holds and that the verifier running is the one specified, verifying a
@@ -123,13 +129,14 @@ a holder of liveness watching it stay current, or an accepted expiry on
 how long the claim is good for.
 
 Only two kinds of evidence close any claim at all: a check that ran and
-that anyone can run again, and an admitted party's testimony, which nobody
-can run on their behalf. An artifact's own declaration about itself is
-neither one. It never closes a claim by itself, no matter how it's phrased.
+that anyone can run again, and an admitted party's testimony, someone
+recognized to speak for what happened, which nobody can run on their
+behalf. An artifact's own declaration about itself is neither one. It
+never closes a claim by itself, no matter how it's phrased.
 
 There's a ceiling to how good this can get, and it's exact. A system sits at
 the best state it can reach exactly when the only thing still trusted is the
-assumptions it started with, named up front. That's also a biconditional:
+assumptions it started with, named up front. That's also an if-and-only-if:
 reaching that state and having nothing else trusted are the same fact,
 not two facts that happen to travel together. "Cannot be improved on" is
 therefore a proved statement about a system that reaches it, not a boast
