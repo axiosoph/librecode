@@ -236,7 +236,14 @@ retries -- so a persistently-broken backup provider cannot retry forever.")
                                               (librecode-runner.conditions:provider-error
                                                 (lambda (c)
                                                   (declare (ignore c))
-                                                  (when (< backup-attempts *max-backup-provider-attempts*)
+                                                  ;; Only auto-failover when THIS session has a
+                                                  ;; backup URL configured -- otherwise let the
+                                                  ;; provider-error propagate exactly as it would
+                                                  ;; without this handler, rather than diverting
+                                                  ;; to an unconfigured endpoint.
+                                                  (when (and (< backup-attempts *max-backup-provider-attempts*)
+                                                             (let ((cfg (librecode-runner.provider:get-session-config session-id)))
+                                                               (and cfg (getf cfg :backup-url))))
                                                     (incf backup-attempts)
                                                     (invoke-restart 'librecode-runner.conditions:retry-with-backup-provider)))))
                                            (funcall turn-thunk withhold-tools))))
