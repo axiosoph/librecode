@@ -1,5 +1,6 @@
 # PASS. grade=synthesis carries a non-empty derives_from -- element 16's
 # mandatory-on-synthesis half.
+statement: "a synthesis claim derived from X1's check."
 id: "2026-08-31-record-schema:X2"
 signer: "agent/architect"
 anchor: "b2c27cb"

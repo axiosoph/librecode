@@ -132,10 +132,29 @@ let EntryShape = {
     anchor | CommitRef,
     kind | KindValue,
     grade | GradeValue,
+    # [F51]: mandatory on the human seam's authority, not on any determined
+    # query -- "nothing computable, and everything the project is for."
+    statement | NonEmptyString,
     register | Register,
     tags | Array NonEmptyString | optional,
     cure | Cure | optional,
     closer | Closer | optional,
+    # [F51]: "the same holds for a question's discharge signpost" -- the
+    # routable half a routed/frontier/residual question names alongside
+    # `closer`. Mandatory iff kind=question, forbidden otherwise --
+    # DischargeCoherent below, same shape as CloserCoherent.
+    discharge | NonEmptyString | optional,
+    # The recording grammar's directive clause: "a directive whose issuer
+    # IS the document's signer needs no `provenance::`... a directive
+    # carrying an authority you do not hold names it there." Whether THIS
+    # directive's authority diverges from its signer is a judgment about
+    # the directive's own content, undecidable from one entry's fields in
+    # isolation (the same limitation this node's header already states for
+    # cross-entry properties) -- so provenance stays optional rather than
+    # unconditionally mandatory. What this node DOES enforce structurally:
+    # the field is admitted at all (the prior defect refused it outright)
+    # and restricted to directives, via ProvenanceOnlyOnDirective below.
+    provenance | NonEmptyString | optional,
     derives_from | Array Edge | optional,
     discharges | Array Edge | optional,
     supersedes | Array Edge | optional,
@@ -170,10 +189,25 @@ let DerivesFromMandatoryOnSynthesis = fun e =>
     e.grade != "synthesis"
     || (std.record.has_field "derives_from" e && std.array.length e.derives_from > 0) in
 
+# -- [F51]: discharge mandatory iff kind=question, forbidden otherwise --
+# bidirectional, the same shape as CloserCoherent above.
+let DischargeCoherent = fun e =>
+    if e.kind == "question" then std.record.has_field "discharge" e
+    else !(std.record.has_field "discharge" e) in
+
+# -- The recording grammar's directive clause: provenance is a directive-
+# only field. This is one-directional by design (optional even on a
+# directive, never mandatory) -- see EntryShape's comment on `provenance`
+# for why the stronger conditional cannot be a shape-contract rule.
+let ProvenanceOnlyOnDirective = fun e =>
+    e.kind == "directive" || !(std.record.has_field "provenance" e) in
+
 let lifted = [
     asContract "KindGradeCoherent" KindGradeCoherent,
     asContract "CloserCoherent" CloserCoherent,
     asContract "DischargesOnlyOnClaim" DischargesOnlyOnClaim,
     asContract "DerivesFromMandatoryOnSynthesis" DerivesFromMandatoryOnSynthesis,
+    asContract "DischargeCoherent" DischargeCoherent,
+    asContract "ProvenanceOnlyOnDirective" ProvenanceOnlyOnDirective,
   ] in
 std.contract.all_of ([EntryShape] @ lifted)

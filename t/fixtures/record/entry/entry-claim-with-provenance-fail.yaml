@@ -1,0 +1,15 @@
+# FAIL: a Claim carrying `provenance`. The recording grammar's directive
+# clause is directive-specific -- a claim closes by evidence (its
+# `derives_from`/register/check), never by a named authority, so
+# `provenance` naming an issuer has nothing to attach to on a claim.
+# Violates: provenance-only-on-directives.
+statement: "a claim wrongly carrying a directive's authority field."
+id: "2026-08-31-record-schema:X32"
+signer: "agent/architect"
+anchor: "b2c27cb"
+kind: "claim"
+grade: "proved"
+register:
+  kind: "kategoric"
+  backing: "n/a"
+provenance: "human/nrd"

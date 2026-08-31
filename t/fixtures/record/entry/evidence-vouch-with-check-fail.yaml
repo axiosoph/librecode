@@ -1,0 +1,19 @@
+# FAIL: species=vouch carrying a full `check` block. REWORK defect two:
+# the species rules were one-directional -- a vouch validated so long as
+# it carried its own anchor+signature, regardless of what else it also
+# carried. A vouch is testimony, never a re-runnable command; carrying a
+# check is the corroboration species leaking onto a vouch.
+# Violates: VouchCoherent (check forbidden on a vouch).
+id: "2026-08-31-record-schema:E18"
+signer: "agent/synegore"
+target: "2026-08-31-record-schema:X6"
+species: "vouch"
+anchor: "1900ff1"
+signature: "base64:MEQCIBLAH..."
+check:
+  command: ["true"]
+  expected:
+    exit_code: 0
+  anchor: "b2c27cb"
+  root: "."
+  ran: true

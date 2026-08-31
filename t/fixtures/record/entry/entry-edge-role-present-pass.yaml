@@ -1,0 +1,20 @@
+# PASS. Element 17 [F27]: the role qualifier on a derivation edge --
+# "load-bearing in the target's grading, or motivation only." Optional
+# here (this node cannot check whether the target IS itself a directive,
+# a cross-entry fact this node's header rules out of scope; N3/N7 own
+# the mandatory-when-directive half). This fixture exercises the field so
+# acceptance criterion (d) -- "every field the format derivation names is
+# exercised by at least one fixture" -- is not vacuous for element 17.
+statement: "this claim derives from X9's directive, but only as motivation."
+id: "2026-08-31-record-schema:X33"
+signer: "agent/architect"
+anchor: "b2c27cb"
+kind: "claim"
+grade: "synthesis"
+register:
+  kind: "kategoric"
+  backing: "n/a"
+derives_from:
+  - target: "2026-08-31-record-schema:X9"
+    ref_type: "corpus"
+    role: "motivation-only"

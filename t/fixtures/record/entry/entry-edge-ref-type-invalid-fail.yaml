@@ -2,6 +2,7 @@
 # is a closed two-value discriminator (F31: "distinguishes a dangling
 # corpus edge from a legitimately external referent"); a third value is
 # neither. Violates: ref-type-closed-to-two-values.
+statement: "a derivation edge carrying an unrecognized reference type."
 id: "2026-08-31-record-schema:X23"
 signer: "agent/architect"
 anchor: "b2c27cb"

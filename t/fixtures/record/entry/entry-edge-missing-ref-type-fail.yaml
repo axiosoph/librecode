@@ -2,6 +2,7 @@
 # "mandatory ... on every edge target" -- without it a dangling corpus
 # edge and a legitimate external citation are indistinguishable. Violates:
 # ref-type-mandatory-on-every-edge.
+statement: "a derivation edge with no reference type."
 id: "2026-08-31-record-schema:X21"
 signer: "agent/architect"
 anchor: "b2c27cb"

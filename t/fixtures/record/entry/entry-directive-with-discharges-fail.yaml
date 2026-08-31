@@ -1,6 +1,7 @@
 # FAIL: a Directive carrying `discharges`. Top-level ruling item 5: "A
 # directive closes by authority and may not bear a closure edge."
 # Violates: directive-may-not-bear-closure-edge.
+statement: "a directive wrongly carrying a discharges edge."
 id: "2026-08-31-record-schema:X10"
 signer: "human/nrd"
 anchor: "b2c27cb"

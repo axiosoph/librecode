@@ -1,0 +1,20 @@
+# FAIL: species=corroboration carrying `observed_via`, a vouch-only field
+# (element 3 [F10]: "the observation's method... on vouch-species
+# evidence... absent by construction on corroborations, which carry the
+# method in the check object instead"). REWORK defect two: the species
+# rules were one-directional -- a corroboration validated so long as it
+# carried its own `check`, regardless of what vouch-only fields also
+# leaked in.
+# Violates: CorroborationCoherent (observed_via forbidden on a corroboration).
+id: "2026-08-31-record-schema:E19"
+signer: "agent/architect"
+target: "2026-08-31-record-schema:X1"
+species: "corroboration"
+check:
+  command: ["true"]
+  expected:
+    exit_code: 0
+  anchor: "b2c27cb"
+  root: "."
+  ran: true
+observed_via: ["just", "test"]

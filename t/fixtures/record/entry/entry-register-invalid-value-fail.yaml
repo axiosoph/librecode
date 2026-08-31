@@ -1,6 +1,7 @@
 # FAIL: register.kind is not one of the four ruled values. [AM2]: "The
 # four registers STAND" -- exactly four, no fifth. Violates:
 # register-closed-to-four-values.
+statement: "this claim asserts a register outside the four ruled values."
 id: "2026-08-31-record-schema:X19"
 signer: "agent/architect"
 anchor: "b2c27cb"

@@ -2,6 +2,7 @@
 # imposing a required shape, so a kategoric entry carries a backing
 # check ... member presence per-entry determinate." Violates:
 # kategoric-requires-backing.
+statement: "a kategoric register naming no backing."
 id: "2026-08-31-record-schema:X18"
 signer: "agent/architect"
 anchor: "b2c27cb"

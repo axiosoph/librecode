@@ -51,6 +51,9 @@
 ;;;             routed|frontier|residual; directive: directive) -- kind/grade
 ;;;             coherence is a single type error, never two independent
 ;;;             fields that can silently disagree;
+;;;             statement (mandatory on every entry -- [F51]: "mandatory, on
+;;;               the human seam's authority and not on a query's ... nothing
+;;;               computable, and everything the project is for");
 ;;;             register { kind: kategoric|synegoric|allegoric|paregoric,
 ;;;               <companion> } -- kategoric->backing, synegoric->
 ;;;               on_behalf_of, allegoric->interpretive_target, paregoric->
@@ -58,19 +61,35 @@
 ;;;             tags (optional Array String);
 ;;;             cure (optional { kind: holder|expiry, holder|expiry });
 ;;;             closer (mandatory iff kind=question, forbidden otherwise);
+;;;             discharge (mandatory iff kind=question, forbidden otherwise --
+;;;               [F51]: "the same holds for a question's discharge
+;;;               signpost");
+;;;             provenance (optional NonEmptyString, forbidden unless
+;;;               kind=directive -- the recording grammar's directive
+;;;               clause: "a directive carrying an authority you do not
+;;;               hold names it there"; the stronger conditional, mandatory
+;;;               only when the directive's OWN authority diverges from its
+;;;               signer, is undecidable from one entry's fields alone and
+;;;               stays a judgment call this node cannot mechanize -- see
+;;;               OUT OF SCOPE below);
 ;;;             derives_from / discharges / supersedes (optional Array Edge,
 ;;;               Edge = { target, ref_type: corpus|external, role: optional
 ;;;               String }) -- derives_from mandatory non-empty when
 ;;;               grade=synthesis; discharges forbidden unless kind=claim.
-;;;   Evidence: id, signer, target, species (corroboration|vouch).
+;;;   Evidence: id, signer, target, species (corroboration|vouch), each
+;;;             species BIDIRECTIONALLY coherent: it requires its own fields
+;;;             and refuses the other's (the sibling model is entry.ncl's
+;;;             own CloserCoherent).
 ;;;             corroboration: check { command: Array String, expected:
-;;;               { exit_code: Number }, anchor, root, ran: Bool }, signature
-;;;               optional/absent-by-design.
+;;;               { exit_code: Number }, anchor, root, ran: Bool } mandatory;
+;;;               anchor, signature, observed_via, polarity all forbidden
+;;;               (those are vouch-only).
 ;;;             vouch: anchor (the vouch anchor, distinct from a
 ;;;               corroboration's check.anchor and from an entry's own
-;;;               anchor -- three anchors, never collapsed), signature
-;;;               (mandatory), observed_via (optional Array String),
-;;;               polarity (optional Bool).
+;;;               anchor -- three anchors, never collapsed) and signature
+;;;               mandatory; check forbidden. observed_via (optional Array
+;;;               String) and polarity (optional Bool) remain vouch-only
+;;;               extras.
 ;;;
 ;;; OUT OF N1'S SCOPE, deliberately untested here (see this node's return for
 ;;; the full accounting):
@@ -80,6 +99,9 @@
 ;;;     looking beyond a single entry/evidence document, which a per-file
 ;;;     Nickel contract cannot do; they belong to the admission gate (N3) or
 ;;;     the query engine (N7), never to entry.ncl/evidence.ncl in isolation.
+;;;     `role` itself IS exercised here (both a present-and-valid and a
+;;;     wrong-type fixture) -- only its cross-entry MANDATORY-when-directive
+;;;     condition is out of scope, per acceptance criterion (d).
 ;;;   - The register CHECKSUM (recomputing kategoric/synegoric from the
 ;;;     record's actual evidence graph) -- AM2 calls the four registers'
 ;;;     shapes "gate-checked required shapes"; the shape (does the declared
@@ -99,12 +121,18 @@
 ;;;   - Cryptographic signature verification -- `signature` is tested for
 ;;;     presence/type only; verifying it against a real key is check-runner
 ;;;     territory (N4), never a shape contract's.
-;;;   - A question's `discharge` signpost text and a directive's authority
-;;;     `provenance` -- [F51] grades the comprehension-bound statement/
-;;;     signpost "required by no determined query," and no numbered element
-;;;     rules directive provenance's presence condition (it depends on
-;;;     whether the signer holds the document-level authority, which is
-;;;     undecidable from one entry alone) -- neither is pinned by a fixture.
+;;;   - A directive's `provenance` is pinned for PRESENCE and for its
+;;;     directive-only restriction (two fixtures: present-on-directive-pass,
+;;;     present-on-claim-fail); what stays unpinned is the CONDITION under
+;;;     which it is mandatory rather than merely admitted -- whether THIS
+;;;     directive's authority diverges from its own signer, which depends on
+;;;     the directive's content and is undecidable from one entry's fields
+;;;     alone. This corrects a REWORK defect: the prior revision of this
+;;;     suite read [F51] as excusing `statement` and the discharge signpost
+;;;     from mandatory presence because no *query* ranges over them --
+;;;     [F51]'s own words are "mandatory, on the human seam's authority and
+;;;     not on a query's," which a shape contract enforces regardless of
+;;;     what the query engine can see. Both are now mandatory and pinned.
 ;;;
 
 (defpackage #:librecode-test.record-schema
@@ -236,6 +264,20 @@ disagree."
   (check-fail "entry-kind-grade-mismatch-fail.yaml" *entry-contract*))
 
 ;;; ============================================================================
+;;; ENTRY -- statement (REWORK: [F51], mandatory on every entry regardless
+;;; of kind). The prior revision of this suite treated "required by no
+;;; determined query" as license to leave the field untested; [F51]'s own
+;;; text is "mandatory, on the human seam's authority and not on a
+;;; query's" -- every pre-existing PASS fixture in this directory now
+;;; carries a `statement`, so this is the suite's most cross-cutting
+;;; change.
+;;; ============================================================================
+
+(test t-entry-missing-statement-fail
+  "[F51]: statement mandatory on every entry -- absent here, refused."
+  (check-fail "entry-missing-statement-fail.yaml" *entry-contract*))
+
+;;; ============================================================================
 ;;; ENTRY -- closer (element 26 [F39]): mandatory on questions, absent on
 ;;; claims.
 ;;; ============================================================================
@@ -254,6 +296,23 @@ refused."
   (check-fail "entry-claim-with-closer-fail.yaml" *entry-contract*))
 
 ;;; ============================================================================
+;;; ENTRY -- discharge (REWORK: [F51]'s question signpost, mandatory iff
+;;; kind=question, forbidden otherwise -- the same bidirectional shape as
+;;; closer above, and closer's own coherence rule is the model this
+;;; defect's fix follows).
+;;; ============================================================================
+
+(test t-entry-question-missing-discharge-fail
+  "[F51]: discharge mandatory on questions -- absent here (closer present,
+isolating the violation), refused."
+  (check-fail "entry-question-missing-discharge-fail.yaml" *entry-contract*))
+
+(test t-entry-claim-with-discharge-fail
+  "[F51]: discharge forbidden on claims -- a Claim carrying one is
+refused, mirroring closer-absent-on-claims."
+  (check-fail "entry-claim-with-discharge-fail.yaml" *entry-contract*))
+
+;;; ============================================================================
 ;;; ENTRY -- directive shape: closes by authority, may not bear a closure
 ;;; edge (top-level ruling item 5).
 ;;; ============================================================================
@@ -267,6 +326,21 @@ discharges."
   "Top-level ruling item 5: a directive closes by authority and may not
 bear a closure edge -- a Directive carrying `discharges` is refused."
   (check-fail "entry-directive-with-discharges-fail.yaml" *entry-contract*))
+
+;;; ============================================================================
+;;; ENTRY -- provenance (REWORK: the recording grammar's directive clause,
+;;; "a directive carrying an authority you do not hold names it there").
+;;; Admitted and directive-only; the stronger mandatory-when-diverging
+;;; condition is out of this node's scope (see this file's header).
+;;; ============================================================================
+
+(test t-entry-directive-with-provenance-pass
+  "A Directive naming its issuing authority via `provenance`."
+  (check-pass "entry-directive-with-provenance-pass.yaml" *entry-contract*))
+
+(test t-entry-claim-with-provenance-fail
+  "provenance is directive-only -- a Claim carrying one is refused."
+  (check-fail "entry-claim-with-provenance-fail.yaml" *entry-contract*))
 
 ;;; ============================================================================
 ;;; ENTRY -- discharges is claim-only (recording grammar: only a claim
@@ -314,6 +388,24 @@ question off the open surface."
   "Element 20 [F31]: ref_type closed to {corpus, external} -- a third
 value is neither."
   (check-fail "entry-edge-ref-type-invalid-fail.yaml" *entry-contract*))
+
+;;; ============================================================================
+;;; ENTRY -- the derivation edge's role qualifier (REWORK: element 17
+;;; [F27], "load-bearing in the target's grading, or motivation only").
+;;; Optional at this node's granularity -- the mandatory-when-target-is-
+;;; a-directive half is a cross-entry fact out of scope here (see this
+;;; file's header) -- but the field itself had NO fixture at all, leaving
+;;; acceptance criterion (d) unmet on its own terms for this element.
+;;; ============================================================================
+
+(test t-entry-edge-role-present-pass
+  "Element 17 [F27]: a derives_from edge carrying `role`."
+  (check-pass "entry-edge-role-present-pass.yaml" *entry-contract*))
+
+(test t-entry-edge-role-wrong-type-fail
+  "role, when present, is a NonEmptyString like every other Edge field --
+a number is refused."
+  (check-fail "entry-edge-role-wrong-type-fail.yaml" *entry-contract*))
 
 ;;; ============================================================================
 ;;; ENTRY -- supersession edge (element 19 [F30]).
@@ -462,6 +554,24 @@ a named check and a run one."
   (check-fail "evidence-corroboration-missing-ran-fail.yaml" *evidence-contract*))
 
 ;;; ============================================================================
+;;; EVIDENCE -- species coherence is BIDIRECTIONAL (REWORK defect two): each
+;;; species requires its own fields AND refuses the other's. The prior
+;;; revision only checked the require half, so a vouch carrying a full
+;;; check, or a corroboration carrying vouch-only fields, both validated
+;;; silently. The sibling model is entry.ncl's own CloserCoherent.
+;;; ============================================================================
+
+(test t-evidence-vouch-with-check-fail
+  "A vouch carrying a full `check` block is refused -- a vouch is
+testimony, never a re-runnable command."
+  (check-fail "evidence-vouch-with-check-fail.yaml" *evidence-contract*))
+
+(test t-evidence-corroboration-with-observed-via-fail
+  "A corroboration carrying `observed_via`, a vouch-only field (element 3
+[F10]), is refused."
+  (check-fail "evidence-corroboration-with-observed-via-fail.yaml" *evidence-contract*))
+
+;;; ============================================================================
 ;;; EVIDENCE -- vouch-species fields: signature (element 10 [F18]),
 ;;; observation method (element 3 [F10]), vouch polarity (element 33
 ;;; [F46]), and the vouch's own anchor (part of element 27's three-anchor
@@ -499,13 +609,15 @@ vouch."
 ;;; ============================================================================
 
 (test t-fixture-inventory-count
-  "t/fixtures/record/entry/ carries exactly 45 fixtures: 28 entry-*.yaml
-covering elements 9, 16, 19, 20, 23, 24, 25, 26, 27, 28, 29, 31 plus the
-kind/grade/closer/discharges coherence rules, and 17 evidence-*.yaml
-covering elements 1, 2, 3, 4-8, 10, 21, 27, 33 plus acceptance criteria
-(a) and (b)."
+  "t/fixtures/record/entry/ carries exactly 54 fixtures: 35 entry-*.yaml
+covering elements 9, 16, 17, 19, 20, 23, 24, 25, 26, 27, 28, 29, 31 plus
+the kind/grade/closer/discharge/provenance/discharges coherence rules
+([F51] and the recording grammar's directive clause, both REWORK
+additions), and 19 evidence-*.yaml covering elements 1, 2, 3, 4-8, 10, 21,
+27, 33 plus acceptance criteria (a) and (b), with species coherence now
+bidirectional (REWORK defect two)."
   (let ((files (directory (merge-pathnames "*.yaml" *fixtures-directory*))))
-    (is (= 45 (length files))
-        "expected 45 fixture files in ~A, found ~A" *fixtures-directory* (length files))
-    (is (= 28 (count-if (lambda (p) (uiop:string-prefix-p "entry-" (pathname-name p))) files)))
-    (is (= 17 (count-if (lambda (p) (uiop:string-prefix-p "evidence-" (pathname-name p))) files)))))
+    (is (= 54 (length files))
+        "expected 54 fixture files in ~A, found ~A" *fixtures-directory* (length files))
+    (is (= 35 (count-if (lambda (p) (uiop:string-prefix-p "entry-" (pathname-name p))) files)))
+    (is (= 19 (count-if (lambda (p) (uiop:string-prefix-p "evidence-" (pathname-name p))) files)))))

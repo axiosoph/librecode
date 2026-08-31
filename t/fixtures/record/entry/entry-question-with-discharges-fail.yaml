@@ -1,7 +1,10 @@
 # FAIL: a Question carrying `discharges`. Only a claim (or, per the
 # top-level ruling, a directive closing by authority never by evidence)
 # may discharge; a question is discharged, it never discharges. Violates:
-# discharges-only-on-claims.
+# discharges-only-on-claims. closer and discharge are both present so
+# this fixture is refused for exactly the discharges-on-a-question
+# violation, not conflated with either question companion's own rule.
+statement: "a question wrongly carrying a discharges edge."
 id: "2026-08-31-record-schema:X8"
 signer: "agent/architect"
 anchor: "b2c27cb"
@@ -12,6 +15,7 @@ register:
   backing: "n/a"
 closer:
   kind: "human"
+discharge: "closes when a check for this question's condition exists and is run."
 discharges:
   - target: "2026-08-31-record-schema:X1"
     ref_type: "corpus"

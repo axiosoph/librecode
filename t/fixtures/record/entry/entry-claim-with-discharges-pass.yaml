@@ -1,5 +1,6 @@
 # PASS. A Claim may carry a discharges edge (recording grammar: "the
 # answering half is discharges:: on the closing claim").
+statement: "this claim closes a routed question."
 id: "2026-08-31-record-schema:X4"
 signer: "agent/architect"
 anchor: "b2c27cb"

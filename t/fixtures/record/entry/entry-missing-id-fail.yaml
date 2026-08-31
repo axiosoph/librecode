@@ -1,6 +1,7 @@
 # FAIL: `id` omitted entirely. Element 23 ([F35]): mandatory -- "every
 # traversal and every reverse walk resolves through it." Violates:
 # id-mandatory.
+statement: "a claim with no id at all."
 signer: "agent/architect"
 anchor: "b2c27cb"
 kind: "claim"

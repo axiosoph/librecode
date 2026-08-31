@@ -2,6 +2,7 @@
 # asserting currency rather than as-of-record-state, cured by a named
 # liveness holder (quorum/gossip). Element 31, forced by the axis
 # re-derivation.
+statement: "this claim's currency is cured by a named liveness holder."
 id: "2026-08-31-record-schema:X25"
 signer: "agent/mnemon"
 anchor: "b2c27cb"

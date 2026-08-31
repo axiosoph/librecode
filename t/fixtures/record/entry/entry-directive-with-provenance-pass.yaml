@@ -1,0 +1,15 @@
+# PASS. A Directive naming `provenance` -- the recording grammar's
+# directive clause: "a directive carrying an authority you do not hold
+# names it there." Here the entry's own signer (agent/architect) issues
+# the directive on nrd's authority, so provenance names that authority
+# rather than leaving it implicit in the (absent) document-level signer.
+statement: "campaign-9 proceeds under the architect's plan, issued on nrd's authority."
+id: "2026-08-31-record-schema:X31"
+signer: "agent/architect"
+anchor: "b2c27cb"
+kind: "directive"
+grade: "directive"
+register:
+  kind: "kategoric"
+  backing: "n/a"
+provenance: "human/nrd, per the campaign-9 kickoff ruling"

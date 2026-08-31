@@ -1,5 +1,6 @@
 # PASS. register=allegoric with its required `interpretive_target`
 # companion.
+statement: "this claim interprets X1 rather than asserting new evidence."
 id: "2026-08-31-record-schema:X16"
 signer: "agent/architect"
 anchor: "b2c27cb"

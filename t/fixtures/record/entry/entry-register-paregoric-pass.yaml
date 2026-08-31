@@ -1,4 +1,5 @@
 # PASS. register=paregoric with its required `pain_addressed` companion.
+statement: "this claim addresses a reader's need for reassurance."
 id: "2026-08-31-record-schema:X17"
 signer: "agent/mnemon"
 anchor: "b2c27cb"

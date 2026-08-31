@@ -1,5 +1,6 @@
 # FAIL: `signer` omitted entirely. Element 9 ([F17]): "mandatory on every
 # entry." Violates: entry-signer-mandatory.
+statement: "a claim with no signer at all."
 id: "2026-08-31-record-schema:X13"
 anchor: "b2c27cb"
 kind: "claim"

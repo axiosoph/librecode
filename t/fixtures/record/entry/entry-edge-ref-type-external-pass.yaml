@@ -1,6 +1,7 @@
 # PASS. A derives_from edge citing something outside this record's own
 # corpus -- ref_type=external, e.g. the paper repository cited by id/path
 # rather than by a ledger entry id.
+statement: "this claim derives from the paper's Lean source, cited externally."
 id: "2026-08-31-record-schema:X22"
 signer: "agent/architect"
 anchor: "b2c27cb"

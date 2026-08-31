@@ -1,5 +1,8 @@
 # FAIL: a Question with no closer at all. Element 26 ([F39]): "mandatory
-# on questions." Violates: closer-mandatory-on-questions.
+# on questions." Violates: closer-mandatory-on-questions. `discharge` is
+# present so this fixture is refused for exactly the closer omission, not
+# conflated with the discharge rule tested elsewhere.
+statement: "who is dispatched to close this question is not yet named."
 id: "2026-08-31-record-schema:X7"
 signer: "agent/architect"
 anchor: "b2c27cb"
@@ -8,3 +11,4 @@ grade: "dispatchable"
 register:
   kind: "kategoric"
   backing: "n/a"
+discharge: "closes when a check for this question's condition exists and is run."

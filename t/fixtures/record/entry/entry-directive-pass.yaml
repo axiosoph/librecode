@@ -1,6 +1,7 @@
 # PASS. Minimal Directive: closes by authority, carries no closer (that's
 # question-only) and no discharges (a directive "may not bear a closure
 # edge" -- top-level ruling item 5).
+statement: "the record schema node proceeds under the architect's design."
 id: "2026-08-31-record-schema:X9"
 signer: "human/nrd"
 anchor: "b2c27cb"

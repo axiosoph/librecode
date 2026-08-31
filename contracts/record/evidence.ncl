@@ -92,18 +92,33 @@ let EvidenceShape = {
     polarity | Bool | optional,
   } in
 
-# -- Element 4-8: a corroboration must carry its check.
-let CorroborationHasCheck = fun ev =>
-    ev.species != "corroboration" || std.record.has_field "check" ev in
+# -- Elements 2, 4-8 [F9], [F12]-[F16]: a corroboration carries its check
+# AND refuses every vouch-only field (anchor, signature, observed_via,
+# polarity) -- bidirectional, the model being entry.ncl's own
+# CloserCoherent. One-directional was the defect: a vouch's fields leaking
+# onto a corroboration (or vice versa) previously validated silently.
+let CorroborationCoherent = fun ev =>
+    if ev.species == "corroboration" then
+      std.record.has_field "check" ev
+      && !(std.record.has_field "anchor" ev)
+      && !(std.record.has_field "signature" ev)
+      && !(std.record.has_field "observed_via" ev)
+      && !(std.record.has_field "polarity" ev)
+    else true in
 
-# -- Element 10 [F18] and element 27 [F40]: a vouch must carry its own
-# anchor and a mandatory signature.
-let VouchHasAnchorAndSignature = fun ev =>
-    ev.species != "vouch"
-    || (std.record.has_field "anchor" ev && std.record.has_field "signature" ev) in
+# -- Element 10 [F18] and element 27 [F40]: a vouch carries its own anchor
+# and a mandatory signature, AND refuses `check` -- a vouch is testimony,
+# never a re-runnable command; the two species are mutually exclusive on
+# which fields they admit.
+let VouchCoherent = fun ev =>
+    if ev.species == "vouch" then
+      std.record.has_field "anchor" ev
+      && std.record.has_field "signature" ev
+      && !(std.record.has_field "check" ev)
+    else true in
 
 let lifted = [
-    asContract "CorroborationHasCheck" CorroborationHasCheck,
-    asContract "VouchHasAnchorAndSignature" VouchHasAnchorAndSignature,
+    asContract "CorroborationCoherent" CorroborationCoherent,
+    asContract "VouchCoherent" VouchCoherent,
   ] in
 std.contract.all_of ([EvidenceShape] @ lifted)

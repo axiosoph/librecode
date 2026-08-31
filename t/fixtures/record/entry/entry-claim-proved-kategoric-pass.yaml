@@ -7,6 +7,7 @@
 # evidence entry anywhere in this file's scope must still validate, because
 # whether the claim's backing actually SUPPORTS `proved` is the grade-
 # exceeds-backing gate's job (a later node), never entry.ncl's.
+statement: "a re-runnable command's output backs this claim as proved."
 id: "2026-08-31-record-schema:X1"
 signer: "agent/architect"
 anchor: "b2c27cb"

@@ -1,5 +1,6 @@
 # PASS. A supersedes edge -- element 19 ([F30]), the one-edge-two-readings
 # supersession/retraction mechanism.
+statement: "this claim retracts and replaces an earlier journal entry."
 id: "2026-08-31-record-schema:X24"
 signer: "agent/mnemon"
 anchor: "cbfde08"
