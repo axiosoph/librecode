@@ -233,23 +233,38 @@ unreadable, or itself malformed Nickel source."
         "~A: expected nickel export to exit 0, got ~A~%stderr:~%~A"
         fixture-filename exit-code stderr)))
 
-(defun check-fail (fixtures-directory fixture-filename contract-path)
-  "Assert the fixture is GENUINELY refused by CONTRACT-PATH -- non-zero
-exit AND not merely a missing-contract-file error masquerading as a
-refusal."
+(defun check-fail (fixtures-directory fixture-filename contract-path expected-rule)
+  "Assert the fixture is GENUINELY refused by CONTRACT-PATH for the
+EXPECTED-RULE specifically -- non-zero exit, not merely a
+missing-contract-file error masquerading as a refusal, AND the
+diagnostic actually names the rule that was supposed to fire.
+A bare non-zero exit is not the property under test: a fixture typo'd so
+badly it never reaches the rule this test names would still 'pass' this
+check under a status-only assertion, and this project's own record
+carries two prior instances of exactly that conflation (a probe read by
+status that was actually malformed; a contract whose refusal reason was
+the only thing distinguishing a regression from a wrong-shaped input).
+EXPECTED-RULE is matched as a verbatim substring of nickel's own stderr
+-- the contract's `asContract` name plus \" violated\", nickel's own
+\"extra field(s) ...\" / \"missing definition for ...\" text, or a
+ClosedSet's \"<Name>: \\\"<value>\\\" is not an admitted value\" --
+whichever diagnostic the fixture's own comment says should fire."
   (multiple-value-bind (exit-code stdout stderr)
       (nickel-export fixtures-directory fixture-filename contract-path)
     (declare (ignore stdout))
     (is (genuine-contract-refusal-p exit-code stderr)
         "~A: expected a genuine contract refusal (non-zero exit, not a missing-contract-file error), got exit ~A~%stderr:~%~A"
-        fixture-filename exit-code stderr)))
+        fixture-filename exit-code stderr)
+    (is (search expected-rule stderr)
+        "~A: expected the diagnostic to name rule ~S, got exit ~A~%stderr:~%~A"
+        fixture-filename expected-rule exit-code stderr)))
 
 (defun party-pass (filename) (check-pass *party-fixtures-directory* filename *party-contract*))
-(defun party-fail (filename) (check-fail *party-fixtures-directory* filename *party-contract*))
+(defun party-fail (filename expected-rule) (check-fail *party-fixtures-directory* filename *party-contract* expected-rule))
 (defun policy-pass (filename) (check-pass *party-fixtures-directory* filename *policy-contract*))
-(defun policy-fail (filename) (check-fail *party-fixtures-directory* filename *policy-contract*))
+(defun policy-fail (filename expected-rule) (check-fail *party-fixtures-directory* filename *policy-contract* expected-rule))
 (defun event-pass (filename) (check-pass *event-fixtures-directory* filename *event-contract*))
-(defun event-fail (filename) (check-fail *event-fixtures-directory* filename *event-contract*))
+(defun event-fail (filename expected-rule) (check-fail *event-fixtures-directory* filename *event-contract* expected-rule))
 
 (defun fixture-contains-p (fixtures-directory filename substring)
   "True iff FILENAME's raw text contains SUBSTRING verbatim -- used to
@@ -271,7 +286,7 @@ unrelated string in the same field."
 (test t-party-declaration-missing-pen-fail
   "Element 11 [F19]: pen mandatory -- the admission gate's out-of-pen
 refusal has nothing to test an entry's class against without it."
-  (party-fail "party-declaration-missing-pen-fail.yaml"))
+  (party-fail "party-declaration-missing-pen-fail.yaml" "PartyCoherent violated"))
 
 ;;; ============================================================================
 ;;; PARTY -- the override key (dispatch item 7): a key DISTINCT from the
@@ -284,13 +299,13 @@ refusal has nothing to test an entry's class against without it."
 
 (test t-party-declaration-override-key-not-distinct-fail
   "override_key equal to key is not a second credential -- refused."
-  (party-fail "party-declaration-override-key-not-distinct-fail.yaml"))
+  (party-fail "party-declaration-override-key-not-distinct-fail.yaml" "OverrideKeyDistinct violated"))
 
 (test t-party-declaration-with-compelled-field-fail
   "[F20]: the free-versus-compelled discriminator must NOT be duplicated
 as a boolean field -- an otherwise-valid party declaration carrying an
 extra `compelled` field is refused as an unknown field."
-  (party-fail "party-declaration-with-compelled-field-fail.yaml"))
+  (party-fail "party-declaration-with-compelled-field-fail.yaml" "extra field `compelled`"))
 
 ;;; ============================================================================
 ;;; LINEAGE -- the lineage declaration (element 12 [F21], testimony per
@@ -305,12 +320,21 @@ assertion."
 (test t-lineage-declaration-missing-parties-fail
   "Element 12 [F21]: parties mandatory -- a lineage declaration naming no
 parties asserts nothing about anyone's independence."
-  (party-fail "lineage-declaration-missing-parties-fail.yaml"))
+  (party-fail "lineage-declaration-missing-parties-fail.yaml" "LineageCoherent violated"))
 
 (test t-lineage-declaration-wrong-party-count-fail
   "Element 12 [F21]: \"two named parties\" -- exactly two; a three-way
 list is refused."
-  (party-fail "lineage-declaration-wrong-party-count-fail.yaml"))
+  (party-fail "lineage-declaration-wrong-party-count-fail.yaml" "LineagePartyCountExactlyTwo violated"))
+
+(test t-lineage-declaration-duplicate-party-fail
+  "The independence seat's own ruling names two DISTINCT parties -- a
+lineage declaration naming the SAME party twice is one party counted
+twice, not two correlated parties, and is undetectable downstream from
+any count once admitted. This is the maximal case of the distinctness
+omission, not an edge case: checked separately from
+LineagePartyCountExactlyTwo, which a same-party pair also satisfies."
+  (party-fail "lineage-declaration-duplicate-party-fail.yaml" "LineagePartiesDistinct violated"))
 
 ;;; ============================================================================
 ;;; DELEGATION -- the delegation entry (element 14 [F23]): delegate, scope,
@@ -335,12 +359,12 @@ valid documents."
 
 (test t-delegation-missing-delegate-fail
   "Element 14 [F23]: delegate mandatory."
-  (party-fail "delegation-missing-delegate-fail.yaml"))
+  (party-fail "delegation-missing-delegate-fail.yaml" "DelegationCoherent violated"))
 
 (test t-delegation-missing-scope-fail
   "Element 14 [F23]: scope mandatory -- without it a delegation would
 admit a vouch on the delegator's behalf for any class whatsoever."
-  (party-fail "delegation-missing-scope-fail.yaml"))
+  (party-fail "delegation-missing-scope-fail.yaml" "DelegationCoherent violated"))
 
 ;;; ============================================================================
 ;;; RESERVED-SEAT REGISTRY -- authored here (dispatch item 6): four seats
@@ -357,12 +381,19 @@ independence held by none (dynamic, per lineage declaration)."
   "[AD2]: SEEDS closes only by the entolor's vouch -- naming any other
 party as its holder is the reserved-seat-overreach shape N3 must later
 refuse; this registry entry is refused at its own source."
-  (party-fail "seat-registry-wrong-holder-fail.yaml"))
+  (party-fail "seat-registry-wrong-holder-fail.yaml" "SeatHolderFixed violated"))
 
 (test t-seat-registry-unknown-seat-fail
   "Exactly four reserved seats are ruled by name ([AD2]) -- a fifth is not
 an admitted value."
-  (party-fail "seat-registry-unknown-seat-fail.yaml"))
+  (party-fail "seat-registry-unknown-seat-fail.yaml" "SeatName: \"oracle\" is not an admitted value"))
+
+(test t-seat-registry-duplicate-seat-fail
+  "[AD2]: four reserved seats by NAME -- a registry naming the same seat
+twice is the same distinctness omission as the lineage declaration's
+duplicate-party fixture, one class over: it would let one seat's claim
+be read as two entries in the registry."
+  (party-fail "seat-registry-duplicate-seat-fail.yaml" "SeatNamesDistinct violated"))
 
 ;;; ============================================================================
 ;;; CORRELATION-CLASS POLICY -- element 13 [F22]: a DISTINCT class from
@@ -377,11 +408,18 @@ an admitted value."
   "Element 13 [F22] / [Y7]: evaluation_anchor mandatory -- without it the
 classes are not fixed to any record state and a closure computed against
 this policy could un-close as the record grows."
-  (policy-fail "correlation-class-policy-missing-evaluation-anchor-fail.yaml"))
+  (policy-fail "correlation-class-policy-missing-evaluation-anchor-fail.yaml" "missing definition for `evaluation_anchor`"))
 
 (test t-correlation-class-policy-empty-classes-fail
   "A policy naming zero classes partitions nothing -- refused."
-  (policy-fail "correlation-class-policy-empty-classes-fail.yaml"))
+  (policy-fail "correlation-class-policy-empty-classes-fail.yaml" "ClassesNonEmpty violated"))
+
+(test t-correlation-class-policy-zero-member-class-fail
+  "The identical reasoning ClassesNonEmpty applies to the whole policy,
+one level down: a named class carrying zero members partitions nothing
+either, and policy.ncl must refuse it on the same ground rather than
+admitting it because the top-level `classes` array is itself non-empty."
+  (policy-fail "correlation-class-policy-zero-member-class-fail.yaml" "AllClassesMembersNonEmpty violated"))
 
 ;;; ============================================================================
 ;;; LINEAGE vs. CORRELATION-CLASS POLICY -- acceptance (a): "separately
@@ -395,8 +433,8 @@ correlation-class policy's fields is refused by BOTH contracts -- by
 party.ncl for the policy-only fields it does not admit on a lineage
 document, and by policy.ncl for the lineage-only fields it does not admit
 on a policy document."
-  (party-fail "lineage-policy-merge-fail.yaml")
-  (policy-fail "lineage-policy-merge-fail.yaml"))
+  (party-fail "lineage-policy-merge-fail.yaml" "extra fields `evaluation_anchor`, `classes`")
+  (policy-fail "lineage-policy-merge-fail.yaml" "extra fields `class`, `parties`, `independent`"))
 
 ;;; ============================================================================
 ;;; EVENT -- the typed protocol event (element 32 [F45]): id, anchor,
@@ -413,13 +451,13 @@ on a policy document."
 
 (test t-event-missing-subject-fail
   "Element 32 [F45]: subject mandatory on every typed protocol event."
-  (event-fail "event-missing-subject-fail.yaml"))
+  (event-fail "event-missing-subject-fail.yaml" "missing definition for `subject`"))
 
 (test t-event-kind-invalid-fail
   "[F45] names five further kinds the general element subsumes, but
 node-boundaries [B7] rules only refusal and dispatch into THIS node's
 closed set -- a third kind is refused rather than silently tolerated."
-  (event-fail "event-kind-invalid-fail.yaml"))
+  (event-fail "event-kind-invalid-fail.yaml" "EventKind: \"seed_revision\" is not an admitted value"))
 
 ;;; ============================================================================
 ;;; EVENT -- refusal payload (dispatch item 5, [AG2]'s five determinate
@@ -429,12 +467,12 @@ closed set -- a third kind is refused rather than silently tolerated."
 (test t-event-refusal-missing-class-fail
   "class mandatory on a refusal event -- without it the record shows a
 refusal but not which determinate class triggered it."
-  (event-fail "event-refusal-missing-class-fail.yaml"))
+  (event-fail "event-refusal-missing-class-fail.yaml" "RefusalCoherent violated"))
 
 (test t-event-refusal-class-invalid-fail
   "The five determinate refusal classes are closed ([AG2]) -- a sixth is
 not an admitted value."
-  (event-fail "event-refusal-class-invalid-fail.yaml"))
+  (event-fail "event-refusal-class-invalid-fail.yaml" "RefusalClass: \"malformed_yaml\" is not an admitted value"))
 
 ;;; ============================================================================
 ;;; EVENT -- dispatch payload (node-boundaries [B10] acceptance (a)).
@@ -444,7 +482,7 @@ not an admitted value."
   "procedure_hash mandatory on a dispatch event -- N5's dispatch gate
 refuses a dispatch omitting the bound procedure hash, so the shape must
 carry the field for that gate to have anything to check."
-  (event-fail "event-dispatch-missing-procedure-hash-fail.yaml"))
+  (event-fail "event-dispatch-missing-procedure-hash-fail.yaml" "DispatchCoherent violated"))
 
 ;;; ============================================================================
 ;;; EVENT -- kind/payload coherence is BIDIRECTIONAL (acceptance (b)),
@@ -455,12 +493,12 @@ carry the field for that gate to have anything to check."
   "A refusal event carrying dispatch-only fields (procedure_hash,
 parameters) is refused even though its own refusal-only fields are all
 present and valid."
-  (event-fail "event-refusal-with-dispatch-fields-fail.yaml"))
+  (event-fail "event-refusal-with-dispatch-fields-fail.yaml" "RefusalCoherent violated"))
 
 (test t-event-dispatch-with-refusal-fields-fail
   "The other direction: a dispatch event carrying refusal-only fields
 (class, candidate, reason) is refused."
-  (event-fail "event-dispatch-with-refusal-fields-fail.yaml"))
+  (event-fail "event-dispatch-with-refusal-fields-fail.yaml" "DispatchCoherent violated"))
 
 ;;; ============================================================================
 ;;; Coverage sanity: the fixture inventory this suite depends on has not
@@ -470,13 +508,14 @@ present and valid."
 ;;; ============================================================================
 
 (test t-fixture-inventory-count
-  "t/fixtures/record/party/ carries exactly 19 fixtures (5 party-*, 3
-lineage-*, 4 delegation-*, 3 seat-*, 3 correlation-class-policy-*, 1
-lineage-policy-merge-fail) and t/fixtures/record/event/ carries exactly 9
-event-*.yaml."
+  "t/fixtures/record/party/ carries exactly 22 fixtures (5 party-*, 4
+lineage-*, 4 delegation-*, 4 seat-*, 4 correlation-class-policy-*, 1
+lineage-policy-merge-fail -- the REWORK's three added distinctness/
+non-emptiness fixtures included) and t/fixtures/record/event/ carries
+exactly 9 event-*.yaml."
   (let ((party-files (directory (merge-pathnames "*.yaml" *party-fixtures-directory*)))
         (event-files (directory (merge-pathnames "*.yaml" *event-fixtures-directory*))))
-    (is (= 19 (length party-files))
-        "expected 19 fixture files in ~A, found ~A" *party-fixtures-directory* (length party-files))
+    (is (= 22 (length party-files))
+        "expected 22 fixture files in ~A, found ~A" *party-fixtures-directory* (length party-files))
     (is (= 9 (length event-files))
         "expected 9 fixture files in ~A, found ~A" *event-fixtures-directory* (length event-files))))
