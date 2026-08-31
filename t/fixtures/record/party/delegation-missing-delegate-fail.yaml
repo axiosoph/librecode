@@ -1,0 +1,8 @@
+# FAIL. Element 14 [F23]: `delegate` mandatory -- "naming the delegate and
+# the scope."
+id: "2026-08-31-record-parties:D3"
+signer: "agent/architect"
+anchor: "0a85eb7"
+class: "delegation"
+scope:
+  - "claim"

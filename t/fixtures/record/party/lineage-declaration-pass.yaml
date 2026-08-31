@@ -1,0 +1,12 @@
+# PASS against contracts/record/party.ncl. Element 12 [F21]: the lineage
+# declaration is a signed record entry asserting that two named parties
+# fail independently -- testimony, never configuration, since whoever
+# declares it enters the standing set of every closure leaning on it.
+id: "2026-08-31-record-parties:L1"
+signer: "agent/synegore"
+anchor: "5e109fb"
+class: "lineage"
+parties:
+  - "agent/architect"
+  - "agent/mnemon"
+independent: true

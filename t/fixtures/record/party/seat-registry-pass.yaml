@@ -1,0 +1,20 @@
+# PASS against contracts/record/party.ncl. The reserved-seat registry
+# (dispatch item 6, authored here so N3's near-miss fixture for
+# reserved-seat overreach has something to exist against): four seats by
+# name. Three carry a fixed holder -- SEEDS and COMPREHENSION belong to
+# the entolor (human/nrd), ADMISSION belongs to the mnemon alone
+# (agent/mnemon) -- and INDEPENDENCE carries none, since it is not held by
+# a fixed party but by whoever authors a given lineage declaration
+# ([AD2]: "whoever declares two parties' lineage distinct is a voucher on
+# THAT declaration").
+id: "2026-08-31-record-parties:S1"
+signer: "human/nrd"
+anchor: "c9953e7"
+seats:
+  - name: "seeds"
+    holder: "human/nrd"
+  - name: "admission"
+    holder: "agent/mnemon"
+  - name: "comprehension"
+    holder: "human/nrd"
+  - name: "independence"

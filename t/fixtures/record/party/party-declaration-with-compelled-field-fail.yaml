@@ -1,0 +1,15 @@
+# FAIL. [F20]: the free-versus-compelled discriminator collapses into the
+# signature (element 10) and MUST NOT be duplicated as a boolean field --
+# "mandatory as an absence." This fixture is otherwise a valid party
+# declaration carrying an extra `compelled` field; the closed record shape
+# in party.ncl admits no such field, so this is refused as an unknown
+# field rather than accepted and ignored.
+id: "2026-08-31-record-parties:P5"
+signer: "human/nrd"
+anchor: "c9953e7"
+class: "party"
+name: "human/nrd"
+key: "ed25519:BBBB...entolor-ordinary-key"
+pen:
+  - "directive"
+compelled: true

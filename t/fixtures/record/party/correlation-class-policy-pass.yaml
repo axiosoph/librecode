@@ -1,0 +1,21 @@
+# PASS against contracts/record/policy.ncl. Element 13 [F22]: the
+# correlation-class policy, a DISTINCT class from the lineage declaration
+# above -- their admission paths differ (this is a SEED closing by the
+# entolor's vouch with synegore review; a lineage declaration is
+# testimony entering a standing set). `evaluation_anchor` is what makes
+# the classes FIXED PER EVALUATION rather than learned live from the
+# record ([Y7]: "a class learned live from the record lets a closed
+# artifact un-close as the record grows").
+id: "2026-08-31-record-parties:CC1"
+signer: "human/nrd"
+anchor: "e03cd07"
+evaluation_anchor: "b2c27cb"
+classes:
+  - name: "gpt-family"
+    members:
+      - "agent/gpt-reviewer"
+  - name: "claude-family"
+    members:
+      - "agent/architect"
+      - "agent/mnemon"
+      - "agent/synegore"

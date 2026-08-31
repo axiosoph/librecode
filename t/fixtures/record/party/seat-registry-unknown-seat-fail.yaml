@@ -1,0 +1,15 @@
+# FAIL. Exactly four reserved seats are ruled by name ([AD2]) -- a fifth
+# is not an admitted value.
+id: "2026-08-31-record-parties:S3"
+signer: "human/nrd"
+anchor: "c9953e7"
+seats:
+  - name: "seeds"
+    holder: "human/nrd"
+  - name: "admission"
+    holder: "agent/mnemon"
+  - name: "comprehension"
+    holder: "human/nrd"
+  - name: "independence"
+  - name: "oracle"
+    holder: "agent/architect"

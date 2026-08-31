@@ -1,0 +1,12 @@
+# PASS. DISPATCH is the second ruled kind (dispatch item 5) -- N5's
+# dispatch-contract gate is what checks the bound procedure hash and
+# every operative parameter; N2 only needs the typed shape to exist for
+# N5 to gate against.
+id: "2026-08-31-record-parties:EV2"
+anchor: "c9953e7"
+subject: "agent/architect"
+kind: "dispatch"
+procedure_hash: "sha256:deadbeef00000000000000000000000000000000000000000000000000aa"
+parameters:
+  - "worktree=.scratch/worktrees/n2-parties"
+  - "branch=node/parties"

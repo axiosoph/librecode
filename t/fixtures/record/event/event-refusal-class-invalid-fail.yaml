@@ -1,0 +1,11 @@
+# FAIL. The five determinate refusal classes are closed ([AG2]:
+# "unsigned or unattributed entries; signer-equals-author vouches;
+# out-of-pen vouches; reserved-seat overreach; the cycle an edge-insert
+# would create") -- a sixth is not an admitted value.
+id: "2026-08-31-record-parties:EV4"
+anchor: "b2c27cb"
+subject: "2026-08-31-record-parties:P5"
+kind: "refusal"
+class: "malformed_yaml"
+candidate: "2026-08-31-record-parties:P5"
+reason: "not one of the five determinate classes"

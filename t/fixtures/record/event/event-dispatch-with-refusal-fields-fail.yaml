@@ -1,0 +1,11 @@
+# FAIL. The other direction of the same bidirectional rule: a dispatch
+# event carrying refusal-only fields (class, candidate, reason) is
+# refused.
+id: "2026-08-31-record-parties:EV7"
+anchor: "c9953e7"
+subject: "agent/architect"
+kind: "dispatch"
+procedure_hash: "sha256:deadbeef00000000000000000000000000000000000000000000000000aa"
+parameters:
+  - "worktree=.scratch/worktrees/n2-parties"
+class: "unsigned_or_unattributed"

@@ -1,0 +1,10 @@
+# FAIL. `classes` naming zero classes is a policy that partitions nothing
+# -- the correlation partition it exists to serve has no input to range
+# over, which is the same "structural shape of a hallucination" the
+# derivation edge's absence names for a synthesis claim, applied here to
+# a seed carrying no content at all.
+id: "2026-08-31-record-parties:CC3"
+signer: "human/nrd"
+anchor: "e03cd07"
+evaluation_anchor: "b2c27cb"
+classes: []

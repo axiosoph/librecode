@@ -1,0 +1,13 @@
+# PASS. The second link of the two-link chain (acceptance criterion (c)):
+# `via` names the antecedent link's id verbatim
+# (2026-08-31-record-parties:D1), so "chains compose and every link is
+# named" is a checkable property of the chain's own content, not merely
+# two independently-valid documents that happen to sit near each other.
+id: "2026-08-31-record-parties:D2"
+signer: "agent/synegore"
+anchor: "605ae58"
+class: "delegation"
+delegate: "agent/mnemon"
+scope:
+  - "claim"
+via: "2026-08-31-record-parties:D1"

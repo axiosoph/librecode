@@ -1,0 +1,9 @@
+# FAIL. Element 11 [F19]: pen mandatory -- "binding a party name to a key
+# and to a DECLARED PEN"; without it the admission gate's out-of-pen test
+# has nothing to check the entry's class against.
+id: "2026-08-31-record-parties:P2"
+signer: "agent/architect"
+anchor: "b2c27cb"
+class: "party"
+name: "agent/synegore"
+key: "ed25519:AAAA...synegore-key"

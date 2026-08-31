@@ -1,0 +1,8 @@
+# FAIL. Element 14 [F23]: `scope` mandatory -- without it a delegation
+# admits a vouch on the delegator's behalf for every class whatsoever,
+# which is not what was delegated.
+id: "2026-08-31-record-parties:D4"
+signer: "agent/architect"
+anchor: "0a85eb7"
+class: "delegation"
+delegate: "agent/synegore"
