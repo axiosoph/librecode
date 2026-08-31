@@ -1,0 +1,9 @@
+# PASS. species=vouch with its own top-level `anchor` (the vouch anchor --
+# distinct from a corroboration's check.anchor and from an entry's own
+# anchor: three anchors, element 27 / [F40]) and a mandatory `signature`.
+id: "2026-08-31-record-schema:E9"
+signer: "agent/synegore"
+target: "2026-08-31-record-schema:X6"
+species: "vouch"
+anchor: "1900ff1"
+signature: "base64:MEQCIBLAH..."

@@ -1,0 +1,17 @@
+# FAIL: a Question carrying `discharges`. Only a claim (or, per the
+# top-level ruling, a directive closing by authority never by evidence)
+# may discharge; a question is discharged, it never discharges. Violates:
+# discharges-only-on-claims.
+id: "2026-08-31-record-schema:X8"
+signer: "agent/architect"
+anchor: "b2c27cb"
+kind: "question"
+grade: "routed"
+register:
+  kind: "kategoric"
+  backing: "n/a"
+closer:
+  kind: "human"
+discharges:
+  - target: "2026-08-31-record-schema:X1"
+    ref_type: "corpus"

@@ -1,0 +1,9 @@
+# FAIL: `signer` omitted entirely. Element 9 ([F17]): "mandatory on every
+# entry." Violates: entry-signer-mandatory.
+id: "2026-08-31-record-schema:X13"
+anchor: "b2c27cb"
+kind: "claim"
+grade: "proved"
+register:
+  kind: "kategoric"
+  backing: "n/a"

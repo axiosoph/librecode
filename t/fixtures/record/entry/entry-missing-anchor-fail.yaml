@@ -1,0 +1,9 @@
+# FAIL: `anchor` omitted entirely. Element 27 ([F40]): "the entry anchor,
+# mandatory." Violates: entry-anchor-mandatory.
+id: "2026-08-31-record-schema:X14"
+signer: "agent/architect"
+kind: "claim"
+grade: "proved"
+register:
+  kind: "kategoric"
+  backing: "n/a"

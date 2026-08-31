@@ -1,0 +1,10 @@
+# PASS. polarity present -- element 33 ([F46]), optional, on a vouch whose
+# target is a question: a signed explicit yes/no rather than an ordinary
+# affirming vouch.
+id: "2026-08-31-record-schema:E12"
+signer: "human/nrd"
+target: "2026-08-31-record-schema:X6"
+species: "vouch"
+anchor: "1900ff1"
+signature: "base64:MEQCIEyyy..."
+polarity: true

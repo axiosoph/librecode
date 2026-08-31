@@ -1,0 +1,16 @@
+# PASS against contracts/record/evidence.ncl. species=corroboration with
+# all five check fields (elements 4-8: command, expected, anchor, root,
+# ran). No signature -- optional/absent by design on a corroboration
+# (format-elements.md [F7]: "there is no principal whose independence
+# from the author could matter, so the self-bar has nothing to bar").
+id: "2026-08-31-record-schema:E1"
+signer: "agent/architect"
+target: "2026-08-31-record-schema:X1"
+species: "corroboration"
+check:
+  command: ["grep", "-c", "grade::proved", "log/2026-08-31-record-schema.md"]
+  expected:
+    exit_code: 0
+  anchor: "b2c27cb"
+  root: "."
+  ran: true

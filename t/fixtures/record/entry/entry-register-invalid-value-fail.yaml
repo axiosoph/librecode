@@ -1,0 +1,11 @@
+# FAIL: register.kind is not one of the four ruled values. [AM2]: "The
+# four registers STAND" -- exactly four, no fifth. Violates:
+# register-closed-to-four-values.
+id: "2026-08-31-record-schema:X19"
+signer: "agent/architect"
+anchor: "b2c27cb"
+kind: "claim"
+grade: "proved"
+register:
+  kind: "metagoric"
+  backing: "n/a"

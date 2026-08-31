@@ -1,0 +1,15 @@
+# PASS. cure.kind=holder with its required `holder` companion -- a claim
+# asserting currency rather than as-of-record-state, cured by a named
+# liveness holder (quorum/gossip). Element 31, forced by the axis
+# re-derivation.
+id: "2026-08-31-record-schema:X25"
+signer: "agent/mnemon"
+anchor: "b2c27cb"
+kind: "claim"
+grade: "cited"
+register:
+  kind: "kategoric"
+  backing: "n/a"
+cure:
+  kind: "holder"
+  holder: "a quorum of the three admitted correlation-class witnesses"

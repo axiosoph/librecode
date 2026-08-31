@@ -1,0 +1,12 @@
+# PASS. A Question requires closer -- present here, kind+optional name.
+id: "2026-08-31-record-schema:X6"
+signer: "agent/architect"
+anchor: "b2c27cb"
+kind: "question"
+grade: "routed"
+register:
+  kind: "kategoric"
+  backing: "n/a"
+closer:
+  kind: "human"
+  name: "nrd"

@@ -1,0 +1,12 @@
+# PASS. cure.kind=expiry with its required `expiry` companion.
+id: "2026-08-31-record-schema:X26"
+signer: "agent/mnemon"
+anchor: "b2c27cb"
+kind: "claim"
+grade: "cited"
+register:
+  kind: "kategoric"
+  backing: "n/a"
+cure:
+  kind: "expiry"
+  expiry: "2026-12-31"

@@ -1,0 +1,13 @@
+# PASS. A Claim may carry a discharges edge (recording grammar: "the
+# answering half is discharges:: on the closing claim").
+id: "2026-08-31-record-schema:X4"
+signer: "agent/architect"
+anchor: "b2c27cb"
+kind: "claim"
+grade: "proved"
+register:
+  kind: "kategoric"
+  backing: "closes a routed question"
+discharges:
+  - target: "2026-08-31-two-rulings-needed:PT6"
+    ref_type: "corpus"

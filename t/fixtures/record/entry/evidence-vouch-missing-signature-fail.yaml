@@ -1,0 +1,9 @@
+# FAIL: a vouch with no `signature`. Element 10 ([F18]): "mandatory
+# wherever a party's identity does accounting work: on every vouch ...
+# every party field degrades to a claim about who acted, made by whoever
+# wrote the field" without it. Violates: signature-mandatory-on-vouch.
+id: "2026-08-31-record-schema:E10"
+signer: "agent/synegore"
+target: "2026-08-31-record-schema:X6"
+species: "vouch"
+anchor: "1900ff1"

@@ -1,0 +1,9 @@
+# PASS. register=paregoric with its required `pain_addressed` companion.
+id: "2026-08-31-record-schema:X17"
+signer: "agent/mnemon"
+anchor: "b2c27cb"
+kind: "claim"
+grade: "cited"
+register:
+  kind: "paregoric"
+  pain_addressed: "a party reading this record without the reassurance a raw defect list would omit"

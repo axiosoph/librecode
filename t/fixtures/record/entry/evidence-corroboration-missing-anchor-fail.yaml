@@ -1,0 +1,14 @@
+# FAIL: check.anchor omitted. Element 6 ([F14]): "mandatory, and without
+# it the gate is not merely incomplete but ACTIVELY WRONG: it refuses
+# true claims" -- demonstrated in the record itself (a count true at one
+# commit and false at HEAD). Violates: check-anchor-mandatory.
+id: "2026-08-31-record-schema:E2"
+signer: "agent/architect"
+target: "2026-08-31-record-schema:X1"
+species: "corroboration"
+check:
+  command: ["grep", "-c", "grade::proved", "log/2026-08-31-record-schema.md"]
+  expected:
+    exit_code: 0
+  root: "."
+  ran: true

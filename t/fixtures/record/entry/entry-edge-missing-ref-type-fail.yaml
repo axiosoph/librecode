@@ -1,0 +1,14 @@
+# FAIL: a derives_from edge with no `ref_type`. Element 20 ([F31]):
+# "mandatory ... on every edge target" -- without it a dangling corpus
+# edge and a legitimate external citation are indistinguishable. Violates:
+# ref-type-mandatory-on-every-edge.
+id: "2026-08-31-record-schema:X21"
+signer: "agent/architect"
+anchor: "b2c27cb"
+kind: "claim"
+grade: "synthesis"
+register:
+  kind: "kategoric"
+  backing: "n/a"
+derives_from:
+  - target: "2026-08-31-record-schema:X1"

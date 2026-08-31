@@ -1,0 +1,14 @@
+# FAIL against contracts/record/entry.ncl: grade=synthesis with NO
+# derives_from at all. Element 16 (format-elements.md [F26]): "mandatory
+# on every synthesis claim ... absent on seeds" -- this is not a seed (it
+# names no exception), so an unsupported synthesis is the structural shape
+# of a hallucination the recording grammar names explicitly. Violates: the
+# derivation-edge-mandatory-on-synthesis rule.
+id: "2026-08-31-record-schema:X3"
+signer: "agent/architect"
+anchor: "b2c27cb"
+kind: "claim"
+grade: "synthesis"
+register:
+  kind: "kategoric"
+  backing: "unsupported"

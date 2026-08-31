@@ -1,0 +1,15 @@
+# FAIL: ref_type carries a value outside {corpus, external}. Element 20
+# is a closed two-value discriminator (F31: "distinguishes a dangling
+# corpus edge from a legitimately external referent"); a third value is
+# neither. Violates: ref-type-closed-to-two-values.
+id: "2026-08-31-record-schema:X23"
+signer: "agent/architect"
+anchor: "b2c27cb"
+kind: "claim"
+grade: "synthesis"
+register:
+  kind: "kategoric"
+  backing: "n/a"
+derives_from:
+  - target: "2026-08-31-record-schema:X1"
+    ref_type: "unknown"
