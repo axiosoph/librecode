@@ -63,6 +63,19 @@ let asContract = fun name pred =>
       if pred value then 'Ok value else 'Error { message = "%{name} violated" }
     ) in
 
+# -- Generic "no two elements collide under KEYFN" check, shared by the
+# two distinctness rules below (a lineage declaration's two parties, a
+# registry's seat names) rather than writing the same fold twice: build
+# the deduplicated key list and compare its length against the original,
+# since a collision is exactly what shrinks that count.
+let AllDistinctBy = fun keyfn arr =>
+    let keys = std.array.map keyfn arr in
+    std.array.length keys
+    == std.array.length (std.array.fold_left
+      (fun seen k => if std.array.any (fun s => s == k) seen then seen else seen @ [k])
+      []
+      keys) in
+
 let ClosedSet = fun name values => std.contract.custom (fun _label v =>
     if std.is_string v && std.array.any (fun x => x == v) values
     then 'Ok v
@@ -207,6 +220,24 @@ let OverrideKeyDistinct = fun r =>
 let LineagePartyCountExactlyTwo = fun r =>
     !(std.record.has_field "parties" r) || std.array.length r.parties == 2 in
 
+# -- The independence seat's own ruling names the pairwise claim over
+# "two DISTINCT parties" -- a lineage declaration naming the same party
+# twice is one party counted twice, not two correlated parties, and
+# nothing downstream (a count, an export, a second read) can tell the
+# two apart once admitted. Checked separately from
+# LineagePartyCountExactlyTwo (which is satisfied by two elements
+# whether or not they collide) so a same-party fixture gets its own
+# named diagnostic.
+let LineagePartiesDistinct = fun r =>
+    !(std.record.has_field "parties" r) || AllDistinctBy (fun p => p) r.parties in
+
+# -- [AD2]: four reserved seats are ruled by NAME -- a registry entry
+# naming one seat twice is the same distinctness omission as
+# LineagePartiesDistinct above, one class over: it lets a single seat's
+# claim be counted as two entries in the registry rather than one.
+let SeatNamesDistinct = fun r =>
+    !(std.record.has_field "seats" r) || AllDistinctBy (fun s => s.name) r.seats in
+
 let lifted = [
     asContract "PartyCoherent" PartyCoherent,
     asContract "LineageCoherent" LineageCoherent,
@@ -214,5 +245,7 @@ let lifted = [
     asContract "RegistryCoherent" RegistryCoherent,
     asContract "OverrideKeyDistinct" OverrideKeyDistinct,
     asContract "LineagePartyCountExactlyTwo" LineagePartyCountExactlyTwo,
+    asContract "LineagePartiesDistinct" LineagePartiesDistinct,
+    asContract "SeatNamesDistinct" SeatNamesDistinct,
   ] in
 std.contract.all_of ([PartyShape] @ lifted)

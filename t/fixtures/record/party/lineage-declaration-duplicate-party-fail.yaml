@@ -1,0 +1,16 @@
+# FAIL. The independence seat's own ruling uses the word DISTINCT: a
+# lineage declaration names two DISTINCT parties failing independently.
+# Naming the same identifier twice is not two correlated parties -- it is
+# one party counted twice, and the count is wrong the same way whether
+# read directly or downstream, since nothing past this document can tell
+# a genuine pairwise claim from a self-collision once both are admitted.
+# Checked separately from LineagePartyCountExactlyTwo, which is satisfied
+# by any two elements whether or not they collide.
+id: "2026-08-31-record-parties:L4"
+signer: "agent/synegore"
+anchor: "5e109fb"
+class: "lineage"
+parties:
+  - "agent/architect"
+  - "agent/architect"
+independent: true
