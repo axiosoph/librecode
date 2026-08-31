@@ -66,7 +66,15 @@ let PolicyShape = {
 # derivation edge, applied here to a seed carrying no content at all.
 let ClassesNonEmpty = fun p => std.array.length p.classes > 0 in
 
+# -- The identical reasoning one level down: a named class with zero
+# members partitions nothing either -- it is the same "carries no
+# content" shape ClassesNonEmpty refuses for the whole policy, applied
+# to one of its own elements instead of to the top-level array.
+let AllClassesMembersNonEmpty = fun p =>
+    std.array.all (fun c => std.array.length c.members > 0) p.classes in
+
 let lifted = [
     asContract "ClassesNonEmpty" ClassesNonEmpty,
+    asContract "AllClassesMembersNonEmpty" AllClassesMembersNonEmpty,
   ] in
 std.contract.all_of ([PolicyShape] @ lifted)
