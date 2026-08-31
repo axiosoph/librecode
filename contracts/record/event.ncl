@@ -22,9 +22,12 @@
 #
 # Governing deposits: see contracts/record/party.ncl's header, plus
 # .ledger/log/2026-08-31-the-triage-rule.md [AG1]-[AG3] (harness-assigned
-# authorship, the five determinate refusal classes, refusal as event) and
+# authorship, four of the five determinate refusal classes, refusal as
+# event) and
 # .ledger/deposits/format-derivation/architect/2026-08-31-node-boundaries.md
-# [B7] (this node's own closed set: refusal, dispatch) and [B10] (the
+# [B7] (this node's own closed set: refusal, dispatch), [B8] (the fifth
+# determinate refusal class -- the cycle an edge-insert would create --
+# named as part of N3's own scope rather than [AG2]'s), and [B10] (the
 # dispatch payload's shape, which N5's own gate checks against).
 #
 # Idiom: shared with contracts/record/entry.ncl, contracts/record/
@@ -61,8 +64,11 @@ let ClosedSet = fun name values => std.contract.custom (fun _label v =>
 # five-plus-two kinds -- only refusal and dispatch.
 let EventKind = ClosedSet "EventKind" ["refusal", "dispatch"] in
 
-# [AG2]: the five determinate refusal classes the admission gate (N3)
-# decides at write time.
+# [AG2] names four of these five determinate refusal classes the
+# admission gate (N3) decides at write time -- unsigned or unattributed,
+# signer-equals-author, out-of-pen, reserved-seat overreach; the fifth
+# (the cycle an edge-insert would create) belongs to the node-boundary
+# deposit's own scoping of N3, [B8].
 let RefusalClass = ClosedSet "RefusalClass"
     ["unsigned_or_unattributed", "signer_equals_author", "out_of_pen", "reserved_seat_overreach", "cycle"] in
 
