@@ -1,0 +1,13 @@
+# FAIL. A class carrying zero members partitions nothing, the identical
+# reasoning ClassesNonEmpty applies to a policy naming zero classes,
+# applied one level down to a single class instead of to the top-level
+# array. The policy itself is otherwise well-formed (one non-empty
+# `classes` array), so this exercises AllClassesMembersNonEmpty rather
+# than ClassesNonEmpty.
+id: "2026-08-31-record-parties:CC4"
+signer: "human/nrd"
+anchor: "e03cd07"
+evaluation_anchor: "b2c27cb"
+classes:
+  - name: "empty-family"
+    members: []

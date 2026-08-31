@@ -1,0 +1,10 @@
+# PASS. register=synegoric with its required `on_behalf_of` companion.
+statement: "this claim speaks on nrd's behalf."
+id: "2026-08-31-record-schema:X15"
+signer: "agent/synegore"
+anchor: "b2c27cb"
+kind: "claim"
+grade: "cited"
+register:
+  kind: "synegoric"
+  on_behalf_of: "human/nrd"

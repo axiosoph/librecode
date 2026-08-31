@@ -1,0 +1,14 @@
+# FAIL: a Claim carrying `closer`. Element 26 ([F39]): "mandatory on
+# questions, absent on claims." Violates: closer-absent-on-claims.
+statement: "a claim wrongly carrying a closer, which is question-only."
+id: "2026-08-31-record-schema:X5"
+signer: "agent/architect"
+anchor: "b2c27cb"
+kind: "claim"
+grade: "proved"
+register:
+  kind: "kategoric"
+  backing: "n/a"
+closer:
+  kind: "human"
+  name: "nrd"

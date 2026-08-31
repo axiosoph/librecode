@@ -1,0 +1,14 @@
+# FAIL: `target` omitted. Element 21 ([F32]): "mandatory on every evidence
+# item, and it is what makes element 1 an edge rather than a loose
+# record ... evidence exists and backs nothing computable" without it.
+# Violates: evidence-target-mandatory.
+id: "2026-08-31-record-schema:E14"
+signer: "agent/architect"
+species: "corroboration"
+check:
+  command: ["true"]
+  expected:
+    exit_code: 0
+  anchor: "b2c27cb"
+  root: "."
+  ran: true

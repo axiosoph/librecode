@@ -1,0 +1,15 @@
+# FAIL. Acceptance (b): "an event whose payload does not match its kind
+# fails" -- BIDIRECTIONAL coherence, the model being evidence.ncl's own
+# CorroborationCoherent/VouchCoherent (N1's REWORK: one-directional
+# species coherence was the defect corrected there; this suite starts
+# bidirectional). A refusal event carrying dispatch-only fields
+# (procedure_hash, parameters) is refused even though every refusal-only
+# field it also carries is itself valid.
+id: "2026-08-31-record-parties:EV6"
+anchor: "b2c27cb"
+subject: "2026-08-31-record-parties:P5"
+kind: "refusal"
+class: "unsigned_or_unattributed"
+candidate: "2026-08-31-record-parties:P5"
+reason: "entry carries no signer field"
+procedure_hash: "sha256:deadbeef00000000000000000000000000000000000000000000000000aa"

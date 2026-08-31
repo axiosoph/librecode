@@ -1,0 +1,8 @@
+# PASS. See evidence-two-independent-a-corroboration-pass.yaml's header --
+# this is its pair, same `target`, independent signer and species.
+id: "2026-08-31-record-schema:E16"
+signer: "human/nrd"
+target: "2026-08-31-record-schema:X17"
+species: "vouch"
+anchor: "b2c27cb"
+signature: "base64:MEQCIEzzz..."

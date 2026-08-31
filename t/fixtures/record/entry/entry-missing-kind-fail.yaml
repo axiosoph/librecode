@@ -1,0 +1,10 @@
+# FAIL: `kind` omitted entirely. Element 24 ([F37]): mandatory. Violates:
+# kind-mandatory.
+statement: "a claim with no kind at all."
+id: "2026-08-31-record-schema:X12"
+signer: "agent/architect"
+anchor: "b2c27cb"
+grade: "proved"
+register:
+  kind: "kategoric"
+  backing: "n/a"

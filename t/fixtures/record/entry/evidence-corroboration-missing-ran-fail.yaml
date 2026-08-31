@@ -1,0 +1,13 @@
+# FAIL: check.ran omitted. Element 8 ([F16]): "the single distinction
+# between a named check and a run one, which the whole grading vocabulary
+# exists to make visible, is lost" without it. Violates: ran-mandatory.
+id: "2026-08-31-record-schema:E6"
+signer: "agent/architect"
+target: "2026-08-31-record-schema:X1"
+species: "corroboration"
+check:
+  command: ["grep", "-c", "grade::proved", "log/2026-08-31-record-schema.md"]
+  expected:
+    exit_code: 0
+  anchor: "b2c27cb"
+  root: "."

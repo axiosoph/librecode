@@ -1,0 +1,14 @@
+# PASS. Identical shape to evidence-corroboration-full-pass.yaml, named
+# separately to make the property under test explicit: a corroboration
+# validates with no `signature` field present at all.
+id: "2026-08-31-record-schema:E8"
+signer: "agent/architect"
+target: "2026-08-31-record-schema:X1"
+species: "corroboration"
+check:
+  command: ["true"]
+  expected:
+    exit_code: 0
+  anchor: "b2c27cb"
+  root: "."
+  ran: true

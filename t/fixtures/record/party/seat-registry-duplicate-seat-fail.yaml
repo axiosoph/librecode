@@ -1,0 +1,18 @@
+# FAIL. [AD2]: four reserved seats are ruled by name -- the same
+# distinctness omission as the lineage declaration's duplicate-party
+# fixture, one class over. A registry naming SEEDS twice lets one seat's
+# claim be read as two entries in the registry rather than one, which is
+# undetectable downstream once admitted.
+id: "2026-08-31-record-parties:S4"
+signer: "human/nrd"
+anchor: "c9953e7"
+seats:
+  - name: "seeds"
+    holder: "human/nrd"
+  - name: "seeds"
+    holder: "human/nrd"
+  - name: "admission"
+    holder: "agent/mnemon"
+  - name: "comprehension"
+    holder: "human/nrd"
+  - name: "independence"

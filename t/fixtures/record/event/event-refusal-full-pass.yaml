@@ -1,0 +1,13 @@
+# PASS against contracts/record/event.ncl. Element 32 [F45]: the typed
+# protocol event, closed kind-to-payload mapping. REFUSAL is one of the
+# two kinds N2 must carry (dispatch item 5) -- "every admission refusal is
+# recorded as an event rather than an exit code" ([AG2]/[AG5]). Payload
+# names the determinate refusal class, the candidate refused, and the
+# reason.
+id: "2026-08-31-record-parties:EV1"
+anchor: "b2c27cb"
+subject: "2026-08-31-record-parties:P5"
+kind: "refusal"
+class: "unsigned_or_unattributed"
+candidate: "2026-08-31-record-parties:P5"
+reason: "entry carries no signer field"

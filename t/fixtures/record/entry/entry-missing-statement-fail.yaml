@@ -1,0 +1,15 @@
+# FAIL: `statement` omitted entirely. [F51]: "mandatory, on the human
+# seam's authority and not on a query's... absence cost: nothing
+# computable, and everything the project is for." This is the REWORK
+# defect fixture: the prior contract refused `statement` outright rather
+# than merely failing to require it; this fixture pins that a closed
+# record which DOES admit the field must still refuse its absence.
+# Violates: statement-mandatory.
+id: "2026-08-31-record-schema:X28"
+signer: "agent/architect"
+anchor: "b2c27cb"
+kind: "claim"
+grade: "proved"
+register:
+  kind: "kategoric"
+  backing: "n/a"

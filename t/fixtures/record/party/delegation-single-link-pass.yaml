@@ -1,0 +1,12 @@
+# PASS against contracts/record/party.ncl. Element 14 [F23]: the
+# delegation entry, signed by the delegator, naming the delegate and the
+# scope. This is the ROOT link of a two-link chain (acceptance criterion
+# (c)) -- no `via`, since nothing precedes it. Its own id
+# (2026-08-31-record-parties:D1) is named by the chain's second link.
+id: "2026-08-31-record-parties:D1"
+signer: "agent/architect"
+anchor: "0a85eb7"
+class: "delegation"
+delegate: "agent/synegore"
+scope:
+  - "claim"

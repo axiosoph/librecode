@@ -1,0 +1,10 @@
+# FAIL. `class` mandatory on a refusal event -- without it the record
+# shows that something was refused and not which of the five determinate
+# classes triggered it, defeating the query-time refusal-rate accounting
+# [AG5] names.
+id: "2026-08-31-record-parties:EV3"
+anchor: "b2c27cb"
+subject: "2026-08-31-record-parties:P5"
+kind: "refusal"
+candidate: "2026-08-31-record-parties:P5"
+reason: "entry carries no signer field"

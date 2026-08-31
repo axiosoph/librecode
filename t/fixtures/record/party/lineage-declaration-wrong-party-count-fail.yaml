@@ -1,0 +1,14 @@
+# FAIL. Element 12 [F21]: "two named parties" -- exactly two, not one and
+# not three. A three-way list is not a pairwise independence claim and
+# the correlation partition (which ranges over signers PLURAL per closure
+# member, but consumes independence pairwise) has no defined reading of
+# it.
+id: "2026-08-31-record-parties:L3"
+signer: "agent/synegore"
+anchor: "5e109fb"
+class: "lineage"
+parties:
+  - "agent/architect"
+  - "agent/mnemon"
+  - "agent/synegore"
+independent: true

@@ -1,0 +1,17 @@
+# PASS. Acceptance criterion (b): a vouch signed by the SAME party as the
+# entry it targets is structurally representable and distinguishable --
+# the entry's signer ("agent/architect", entry-claim-proved-kategoric-
+# pass.yaml's own signer) and this evidence item's signer are the same
+# string. The schema does not refuse this: the self-vouch BAR (comparing
+# the two signer fields and rejecting a match) is the admission gate's
+# job (node N3), never entry.ncl/evidence.ncl's -- which is exactly why
+# element 1 requires the two signers to be two separately-recorded fields
+# in the first place (format-elements.md [F5]: "the self-vouch bar is
+# literally the comparison of the entry's signer against the signers of
+# the evidence ... vacuous when they are the same field").
+id: "2026-08-31-record-schema:E17"
+signer: "agent/architect"
+target: "2026-08-31-record-schema:X1"
+species: "vouch"
+anchor: "b2c27cb"
+signature: "base64:MEQCIEwww..."

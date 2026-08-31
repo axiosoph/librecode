@@ -1,0 +1,13 @@
+# PASS against contracts/record/party.ncl. Element 11 [F19]: the party
+# declaration binds a name to a key and a declared pen -- the set of entry
+# classes this party may write, which the admission gate's out-of-pen
+# refusal (N3) tests against.
+id: "2026-08-31-record-parties:P1"
+signer: "agent/architect"
+anchor: "b2c27cb"
+class: "party"
+name: "agent/synegore"
+key: "ed25519:AAAA...synegore-key"
+pen:
+  - "claim"
+  - "question"

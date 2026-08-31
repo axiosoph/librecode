@@ -1,0 +1,7 @@
+# FAIL: species carries a third value. Element 2 ([F9]): "exactly two ...
+# an artifact's own declaration never closes it." Violates:
+# species-exactly-two.
+id: "2026-08-31-record-schema:E13"
+signer: "agent/architect"
+target: "2026-08-31-record-schema:X1"
+species: "declaration"

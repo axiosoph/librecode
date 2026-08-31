@@ -1,0 +1,17 @@
+# PASS. Acceptance criterion (a): two independently signed evidence items
+# for ONE target -- the discriminating case the incumbent's at-most-one-
+# check-plus-one-witness sub-record cannot express (format-elements.md
+# [F5]/[F6]). Paired with
+# evidence-two-independent-b-vouch-pass.yaml, which shares this file's
+# `target` under a DIFFERENT signer and species.
+id: "2026-08-31-record-schema:E15"
+signer: "agent/architect"
+target: "2026-08-31-record-schema:X17"
+species: "corroboration"
+check:
+  command: ["true"]
+  expected:
+    exit_code: 0
+  anchor: "b2c27cb"
+  root: "."
+  ran: true

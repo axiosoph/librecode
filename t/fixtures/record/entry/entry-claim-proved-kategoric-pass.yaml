@@ -1,0 +1,20 @@
+# PASS against contracts/record/entry.ncl.
+# Baseline minimal proved Claim: kind/grade cohere, register=kategoric with
+# its required `backing` companion, one tag. Carries no cure (monotone
+# as-of-anchor default), no closer (forbidden on claims), no edges at all --
+# which is deliberate: this is acceptance criterion (c)'s fixture. A Claim
+# asserting `proved` with zero derives_from/discharges/supersedes and no
+# evidence entry anywhere in this file's scope must still validate, because
+# whether the claim's backing actually SUPPORTS `proved` is the grade-
+# exceeds-backing gate's job (a later node), never entry.ncl's.
+statement: "a re-runnable command's output backs this claim as proved."
+id: "2026-08-31-record-schema:X1"
+signer: "agent/architect"
+anchor: "b2c27cb"
+kind: "claim"
+grade: "proved"
+register:
+  kind: "kategoric"
+  backing: "a re-runnable command whose output this claim quotes"
+tags:
+  - "record-schema"

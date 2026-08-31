@@ -1,0 +1,16 @@
+# FAIL: check.command authored as a bare prose string rather than an
+# argument vector. Element 4 ([F12]): "machine-invokable: an argument
+# vector the harness can execute, not prose ... invalidates the
+# machine-invokable status of most checks already written." Violates:
+# command-must-be-argv-not-prose.
+id: "2026-08-31-record-schema:E3"
+signer: "agent/architect"
+target: "2026-08-31-record-schema:X1"
+species: "corroboration"
+check:
+  command: "grep the log for the count and read it by hand"
+  expected:
+    exit_code: 0
+  anchor: "b2c27cb"
+  root: "."
+  ran: true

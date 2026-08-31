@@ -1,0 +1,7 @@
+# FAIL. Element 12 [F21]: `parties` mandatory -- a lineage declaration
+# naming no parties asserts nothing about anyone's independence.
+id: "2026-08-31-record-parties:L2"
+signer: "agent/synegore"
+anchor: "5e109fb"
+class: "lineage"
+independent: true

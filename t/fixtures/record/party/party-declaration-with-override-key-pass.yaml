@@ -1,0 +1,14 @@
+# PASS. The override key (dispatch item 7): a DISTINCT key from the
+# party's ordinary key, whose signature signifies a human acted AND
+# overrode someone's authority -- carried here as a second named key, not
+# as a boolean. This fixture is the entolor's own declaration, the only
+# party the override key is meaningful for.
+id: "2026-08-31-record-parties:P3"
+signer: "human/nrd"
+anchor: "c9953e7"
+class: "party"
+name: "human/nrd"
+key: "ed25519:BBBB...entolor-ordinary-key"
+override_key: "ed25519:CCCC...entolor-override-key"
+pen:
+  - "directive"

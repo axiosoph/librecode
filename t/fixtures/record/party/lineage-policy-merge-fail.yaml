@@ -1,0 +1,25 @@
+# FAIL against BOTH contracts/record/party.ncl and
+# contracts/record/policy.ncl -- acceptance criterion (a): "a lineage
+# declaration and a correlation-class policy are separately representable
+# and a fixture merging them fails." [F22]: "the two differ in admission
+# path, which is the strongest reason two things cannot be one entry
+# class... merging them would let a declaration admitted as testimony do
+# a seed's work." This fixture carries the lineage declaration's own
+# fields (class, parties, independent) together with the correlation-
+# class policy's fields (evaluation_anchor, classes): refused by
+# party.ncl for the policy-only fields it does not admit AND by
+# policy.ncl for the lineage-only fields it does not admit, in each case
+# via the closed-record shape rather than a bespoke rule.
+id: "2026-08-31-record-parties:LP1"
+signer: "human/nrd"
+anchor: "e03cd07"
+class: "lineage"
+parties:
+  - "agent/architect"
+  - "agent/mnemon"
+independent: true
+evaluation_anchor: "b2c27cb"
+classes:
+  - name: "gpt-family"
+    members:
+      - "agent/gpt-reviewer"

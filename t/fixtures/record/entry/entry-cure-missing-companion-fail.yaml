@@ -1,0 +1,15 @@
+# FAIL: cure.kind=holder with no `holder` field. Axis-rederivation
+# ([A12]/dispatch item 8): naming a liveness holder and never being able to
+# name WHO is indistinguishable from naming none. Violates:
+# cure-holder-requires-holder-field.
+statement: "a holder-kind cure naming no holder."
+id: "2026-08-31-record-schema:X27"
+signer: "agent/mnemon"
+anchor: "b2c27cb"
+kind: "claim"
+grade: "cited"
+register:
+  kind: "kategoric"
+  backing: "n/a"
+cure:
+  kind: "holder"

@@ -1,0 +1,9 @@
+# FAIL. Element 32 [F45]: `subject` mandatory on every typed protocol
+# event -- without it the event records that something happened with no
+# recorded referent for what.
+id: "2026-08-31-record-parties:EV9"
+anchor: "b2c27cb"
+kind: "refusal"
+class: "unsigned_or_unattributed"
+candidate: "2026-08-31-record-parties:P5"
+reason: "entry carries no signer field"

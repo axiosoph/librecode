@@ -1,0 +1,12 @@
+# FAIL. Element 13 [F22]: `evaluation_anchor` mandatory -- without it the
+# classes are not fixed to any record state, so a closure computed against
+# this policy could un-close silently as the record grows, which is
+# exactly the failure the fixed-per-evaluation requirement exists to
+# prevent.
+id: "2026-08-31-record-parties:CC2"
+signer: "human/nrd"
+anchor: "e03cd07"
+classes:
+  - name: "gpt-family"
+    members:
+      - "agent/gpt-reviewer"

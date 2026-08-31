@@ -1,0 +1,11 @@
+# FAIL. [F45] names five further payload classes (seed revision, refresh,
+# exchange, mode transition, disposition) the format's typed-event
+# element subsumes in general, but node-boundaries [B7] rules only
+# REFUSAL and DISPATCH into this node's own closed set -- a third kind is
+# refused here rather than silently accepted, so a later node that adds
+# one does so by a deliberate, reviewed widening of this closed set and
+# not by this contract already tolerating anything.
+id: "2026-08-31-record-parties:EV8"
+anchor: "b2c27cb"
+subject: "2026-08-31-record-parties:P1"
+kind: "seed_revision"

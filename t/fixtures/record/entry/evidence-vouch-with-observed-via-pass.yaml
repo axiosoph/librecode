@@ -1,0 +1,10 @@
+# PASS. observed_via present -- element 3 ([F10]), the observation's
+# method, optional on vouch-species evidence, absent by construction on
+# corroborations (which carry the method in the check object instead).
+id: "2026-08-31-record-schema:E11"
+signer: "agent/mnemon"
+target: "2026-08-31-record-schema:X24"
+species: "vouch"
+anchor: "cbfde08"
+signature: "base64:MEQCIExxx..."
+observed_via: ["just", "test"]

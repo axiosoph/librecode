@@ -1,0 +1,16 @@
+# PASS. A Question requires closer and discharge -- both present here:
+# closer names kind+optional name, discharge names [F51]'s routable
+# signpost.
+statement: "this question is routed to nrd for closure."
+id: "2026-08-31-record-schema:X6"
+signer: "agent/architect"
+anchor: "b2c27cb"
+kind: "question"
+grade: "routed"
+register:
+  kind: "kategoric"
+  backing: "n/a"
+closer:
+  kind: "human"
+  name: "nrd"
+discharge: "closes when nrd rules whether an observation by the entry's own author is admissible."

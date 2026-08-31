@@ -1,0 +1,10 @@
+# FAIL: `anchor` omitted entirely. Element 27 ([F40]): "the entry anchor,
+# mandatory." Violates: entry-anchor-mandatory.
+statement: "a claim with no commit anchor at all."
+id: "2026-08-31-record-schema:X14"
+signer: "agent/architect"
+kind: "claim"
+grade: "proved"
+register:
+  kind: "kategoric"
+  backing: "n/a"

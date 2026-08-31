@@ -1,0 +1,17 @@
+# FAIL: `role`, when present, must be a NonEmptyString like every other
+# Edge field -- a number is refused the same way a malformed `target` or
+# `ref_type` would be.
+# Violates: NonEmptyString (role).
+statement: "this claim derives from X1, with a malformed role qualifier."
+id: "2026-08-31-record-schema:X34"
+signer: "agent/architect"
+anchor: "b2c27cb"
+kind: "claim"
+grade: "synthesis"
+register:
+  kind: "kategoric"
+  backing: "n/a"
+derives_from:
+  - target: "2026-08-31-record-schema:X1"
+    ref_type: "corpus"
+    role: 42

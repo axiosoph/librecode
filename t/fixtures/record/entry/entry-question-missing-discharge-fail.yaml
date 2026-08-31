@@ -1,0 +1,18 @@
+# FAIL: a Question with `closer` present but no `discharge` signpost at
+# all. [F51]: "the same holds for a question's discharge signpost" as for
+# `statement` -- mandatory on the human seam's authority. `closer` is
+# present so this fixture is refused for exactly the discharge omission,
+# not conflated with closer-mandatory-on-questions.
+# Violates: discharge-mandatory-on-questions.
+statement: "this question has a closer but names no discharge condition."
+id: "2026-08-31-record-schema:X29"
+signer: "agent/architect"
+anchor: "b2c27cb"
+kind: "question"
+grade: "routed"
+register:
+  kind: "kategoric"
+  backing: "n/a"
+closer:
+  kind: "human"
+  name: "nrd"

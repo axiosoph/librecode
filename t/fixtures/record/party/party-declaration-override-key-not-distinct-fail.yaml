@@ -1,0 +1,13 @@
+# FAIL. The override key must be DISTINCT from the party's ordinary key --
+# a party naming the same key twice under two field names is not a second
+# key, and admitting it would let "override" be asserted by relabeling
+# rather than by holding a second credential.
+id: "2026-08-31-record-parties:P4"
+signer: "human/nrd"
+anchor: "c9953e7"
+class: "party"
+name: "human/nrd"
+key: "ed25519:BBBB...entolor-ordinary-key"
+override_key: "ed25519:BBBB...entolor-ordinary-key"
+pen:
+  - "directive"

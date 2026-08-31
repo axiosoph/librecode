@@ -1,0 +1,15 @@
+# FAIL: kind=directive paired with grade=proved. Element 24/25 ([F37],
+# [F37]'s note that "kind is multiplexed with the asserted grade into a
+# single token, and the decoding is total"): decoding a (kind, grade) pair
+# is total, so a claim-only grade token on a directive-kind entry is an
+# ill-typed combination the contract must refuse rather than silently
+# accept two disagreeing dimensions. Violates: kind-grade-coherence.
+statement: "a directive wrongly asserting a claim-only grade."
+id: "2026-08-31-record-schema:X11"
+signer: "human/nrd"
+anchor: "b2c27cb"
+kind: "directive"
+grade: "proved"
+register:
+  kind: "kategoric"
+  backing: "n/a"
