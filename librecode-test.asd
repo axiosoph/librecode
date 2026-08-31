@@ -44,7 +44,8 @@
      (:file "child-tests")
      (:file "e2e-tests")
      (:file "scenario-tests")
-     (:file "model-tests"))))
+     (:file "model-tests")
+     (:file "record-schema-tests"))))
   :perform (asdf:test-op (op c)
                          (let ((results (append
                                          (uiop:symbol-call :fiveam :run
@@ -92,7 +93,9 @@
                                          (uiop:symbol-call :fiveam :run
                                                            (uiop:find-symbol* :scenario-suite :librecode-test.scenario))
                                          (uiop:symbol-call :fiveam :run
-                                                           (uiop:find-symbol* :model-suite :librecode-test.model)))))
+                                                           (uiop:find-symbol* :model-suite :librecode-test.model))
+                                         (uiop:symbol-call :fiveam :run
+                                                           (uiop:find-symbol* :record-schema-suite :librecode-test.record-schema)))))
                            (uiop:symbol-call :fiveam :explain! results)
                            (unless (every (lambda (r)
                                             (typep r (uiop:find-symbol* :test-passed :fiveam)))

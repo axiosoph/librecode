@@ -28,11 +28,11 @@
 ;;; `nickel` CLI directly (the same invocation shape as
 ;;; contracts/ibc-boundary.ncl's own header comment and
 ;;; src/meta/gate.lisp:94-118's run-nickel-export-on-dag), never a Lisp
-;;; function these contracts' own node builds. It is NOT registered in
-;;; librecode-test.asd -- that file is outside this dispatch's declared file
-;;; surface (contracts/record/entry.ncl, contracts/record/evidence.ncl,
-;;; t/fixtures/record/entry/, t/record-schema-tests.lisp only) -- see this
-;;; node's return for the registration gap this leaves in `just test`.
+;;; function these contracts' own node builds. It IS registered in
+;;; librecode-test.asd (the "t" module's components and the test-op's result
+;;; list) -- that file was outside the surface declared when this suite was
+;;; first authored, and the surface was subsequently amended to include it;
+;;; see this node's return for the amendment.
 ;;;
 ;;; SCHEMA DESIGN NOTE: entry.ncl and evidence.ncl do not exist, so this
 ;;; suite is what PINS their field names -- the fixtures below are the
@@ -117,19 +117,25 @@
 (in-suite record-schema-suite)
 
 ;;; ============================================================================
-;;; Path plumbing -- relative to THIS file, never to the current working
-;;; directory, since a test suite invoked from a different CWD must still
-;;; find its own fixtures and the contracts it is testing.
+;;; Path plumbing -- relative to the SYSTEM's own source directory, never to
+;;; the current working directory (a test suite invoked from a different CWD
+;;; must still find its own fixtures and contracts) and never to
+;;; *compile-file-truename*/*load-truename* -- those resolve to wherever
+;;; ASDF's fasl cache mirrors this file (measured: an unrelated tree under
+;;; ~/.cache/common-lisp/ once librecode-test is registered and run through
+;;; asdf:test-op), which is not this repository at all.
+;;; asdf:system-source-directory tracks the .asd file's own location instead
+;;; and is stable across both direct `sbcl --load` and `asdf:test-system`.
 ;;; ============================================================================
 
+(defparameter *repo-root*
+  (asdf:system-source-directory :librecode-test))
+
 (defparameter *this-directory*
-  (make-pathname :directory (pathname-directory (or *compile-file-truename* *load-truename*))))
+  (merge-pathnames (make-pathname :directory '(:relative "t")) *repo-root*))
 
 (defparameter *fixtures-directory*
   (merge-pathnames (make-pathname :directory '(:relative "fixtures" "record" "entry")) *this-directory*))
-
-(defparameter *repo-root*
-  (merge-pathnames (make-pathname :directory '(:relative :up)) *this-directory*))
 
 (defparameter *entry-contract*
   (merge-pathnames "contracts/record/entry.ncl" *repo-root*))
